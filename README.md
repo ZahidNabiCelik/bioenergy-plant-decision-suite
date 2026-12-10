@@ -20,18 +20,18 @@
 Rather than treating machine learning, mathematical optimization, and control-room UX as isolated scripts, this repository integrates them into a single modular, deterministic (`RANDOM_SEED = 42`), and reproducible product:
 - **Zero Physical Access Required:** Runs completely on literature-grounded synthetic data (`730` daily feedstock records and `168`-hour telemetry streams across 4 field fault scenarios), with explicit transparency around synthetic boundaries and pre-O&M gross feedstock margin reporting.
 - **Generic Reference Facility:** Zero real company, municipality, or plant names appear anywhere in code or docs; all parameters represent a generic `1.5 MWe` CHP (`36,000 kWh_el/day` ceiling), `3,000 m³` mesophilic digester, `120 t/day` wet-feed reference facility.
-- **ISA-101 High-Performance HMI:** Built on a calm `#F4F5F7` control-room canvas with Industrial Petrol (`#0E7490`) interactions, no cluttered sidebar, form-stabilized popover controls, inline SVG sparklines, 3-part `?` tooltips on every card and control, and **English default (`EN | TR` single-click toggle)** with zero model retraining on switch.
+- **ISA-101 High-Performance HMI:** Built on a calm `#F4F5F7` control-room canvas with Industrial Petrol (`#0E7490`) interactions, no cluttered sidebar, form-stabilized popover controls, inline SVG sparklines, 3-part `?` tooltips on every card and control, **English default (`EN | TR` single-click toggle)**, and an **instant TL/EUR display toggle (`₺ | €`) with adjustable FX rate** (zero model retraining on switch).
 
 ---
 
 ## 2. Live Demo & Interface Preview
 
 - **Production URL:** [`https://bioenergy-plant-decision-suite.streamlit.app/`](https://bioenergy-plant-decision-suite.streamlit.app/)
-- **Interactive Experience:** Launches in **English (`EN`)** with instant **`EN | TR`** switching in the top-right header bar and an expandable **`ⓘ Methodology`** popover detailing all literature parameters and December 2026 cost assumptions.
+- **Interactive Experience:** Launches in **English (`EN`)** and **Turkish Lira (`₺`)** with instant **`EN | TR`** and **`₺ | €`** toggles in the top-right header bar, an adjustable **`EUR / TL Reference Rate`** inside `Prices & Tariff`, and an expandable **`ⓘ Methodology`** popover detailing all literature parameters and live cost assumptions.
 
 ### Module 1 - Feedstock Ration Optimizer
 ![Module 1 - Feedstock Ration Optimizer](docs/images/01_feedstock_optimizer.png)
-*Module 1 (Feedstock Optimizer): ISA-101 single-screen decision dashboard showing ML-audited +19.2% daily gross margin uplift (54,450 TL/day), Biochemical Balance in the Safe Band (C/N 20.0, DM 14.0%, OLR 4.50), Baseline vs. Optimized Recipe comparison, and Financial Waterfall.*
+*Module 1 (Feedstock Optimizer - shown in EUR view via the top-right ₺ | € toggle): ISA-101 single-screen decision dashboard displaying ML-audited +19.2% daily gross margin uplift (€981/day, ≈ 54,450 ₺/day), Biochemical Balance in the Safe Band (C/N 20.0, DM 14.0%, OLR 4.50), Baseline vs. Optimized Recipe comparison, and Financial Waterfall.*
 
 ### Module 2 - Acidosis Early Warning (32h Lead Time)
 ![Module 2 - Acidosis Early Warning](docs/images/02_early_warning_acidosis.png)
@@ -74,7 +74,7 @@ Rather than treating machine learning, mathematical optimization, and control-ro
 
 ## 4. Transparent Economic & Biochemical Assumptions (Dec 2026 Scale)
 
-All optimizations execute in **Turkish Lira (TL / ₺)**. Approximate EUR (€) figures use the **December 2026 reference FX assumption (`1 EUR = 55.50 TL`)** strictly for international scale comparison.
+All optimizations execute strictly in **Turkish Lira (TL / ₺)**. The **December 2026 reference FX rate (`1 EUR = 55.50 TL`)** is used as the default baseline and can be adjusted live from the UI (`20.0 - 150.0`), with currency conversion performed solely in the presentation layer (`src/ui/currency.py`) so solver determinism stays untouched.
 
 | Raw Code         | Feedstock            | DM (%) | VS/DM (%) | Wet VS (%) | Intrinsic C/N | BMP (Nm³/t VS) | Wet CH4 (Nm³/t) | Default Cost (TL/t)    | Approx. Scale (€/t) | Default Bounds (t/day) |
 | ---------------- | -------------------- | -----: | --------: | ---------: | ------------: | -------------: | --------------: | ---------------------- | ------------------: | ---------------------: |
@@ -110,7 +110,7 @@ python -m venv .venv
 # 3. Install dependencies
 pip install -r requirements.txt
 
-# 4. Run the test suite (25 tests across data, optimizer, early warning, and i18n)
+# 4. Run the test suite (28 tests across data, optimizer, early warning, currency, and i18n)
 pytest -v
 
 # 5. Launch the Streamlit application
@@ -132,7 +132,7 @@ bioenergy-plant-decision-suite/
 ├── LICENSE                         # MIT License
 ├── docs/
 │   ├── images/
-│   │   ├── 01_feedstock_optimizer.png    # Module 1 ISA-101 dashboard screenshot
+│   │   ├── 01_feedstock_optimizer.png    # Module 1 ISA-101 dashboard screenshot (EUR display toggle active)
 │   │   ├── 02_early_warning_acidosis.png # Module 2 acidosis critical warning screenshot
 │   │   └── 03_ph_drift_proof.png         # Module 2 pH drift cross-sensor proof screenshot
 │   ├── SPEC.md                     # Technical specification & mathematical formulations
@@ -149,6 +149,7 @@ bioenergy-plant-decision-suite/
 │   │   └── anomaly_detector.py     # IsolationForest (1,680h) + cross-sensor root-cause action engine
 │   └── ui/
 │       ├── styles.py               # ISA-101 CSS tokens, Plotly layout helper, SVG sparklines, tooltips
+│       ├── currency.py             # Presentation-layer TL / EUR conversion & secondary-pill formatting
 │       ├── i18n.py                 # Centralized EN/TR dictionary & 3-part tooltip translations
 │       ├── module1_view.py         # Module 1 command strip, KPI cards, waterfall & constraint bars
 │       └── module2_view.py         # Module 2 alarm-first banner, sparkline cards & 4-tab diagnostics
@@ -156,7 +157,8 @@ bioenergy-plant-decision-suite/
     ├── test_data.py                # Constants, baseline feasibility & telemetry physical signature tests
     ├── test_optimizer.py           # Linearized C/N, DM%, OLR, gate fee & infeasibility code tests
     ├── test_anomaly.py             # 4-scenario classification & acidosis vs. pH drift separation tests
-    └── test_i18n.py                # EN/TR parity, placeholder consistency, tooltips & zero em-dash tests
+    ├── test_currency.py            # TL/EUR conversion, negative gate-fee formatting & pill flip tests
+    └── test_i18n.py                # EN/TR parity, format-token consistency, tooltips & zero em-dash tests
 ```
 
 ---

@@ -41,7 +41,7 @@
 ## 2. Hammadde Havuzu (5 Kalem), Ekonomik Varsayımlar ve Baz Rasyon
 
 ### 2.1 Tablo A - 5 Hammadde Literatür Parametreleri
-Tüm iş mantığında yalnızca İngilizce ham kodlar (`code`) kullanılır. Uluslararası okuyucular için yaklaşık Euro ölçeği **`1 EUR (€) = 55,50 TL (₺)`** (**Aralık 2026 referans ölçek varsayımı**) ile verilmiştir (bu kur yalnızca ölçek karşılaştırması içindir; tüm optimizasyon ve nakit akışı hesapları **TL (`₺`)** üzerinden yürütülür).
+Tüm iş mantığında yalnızca İngilizce ham kodlar (`code`) kullanılır. Uluslararası okuyucular için yaklaşık Euro ölçeği varsayılan **`1 EUR (€) = 55,50 TL (₺)`** (**Aralık 2026 referans ölçek varsayımı**) ile verilmiştir; arayüzde bu referans kur canlı olarak (`20,0 - 150,0`) ayarlanabilir ve `TL | EUR` gösterim dönüşümü optimizasyon determinizmini bozmamak için yalnızca sunum katmanında (`src/ui/currency.py`) yapılır (tüm LP ve ML hesaplamaları **TL (`₺`)** üzerinden yürütülür).
 
 | Ham Kod (`code`) | TR / EN Adı | KM (`ts_pct`) | OKM/KM (`vs_of_ts_pct`) | Yaş OKM (`vs_wet_pct`, kg/t) | Toplam C ($C_i$, kg/t yaş) | Toplam N ($N_i$, kg/t yaş) | İçsel $C/N$ | BMP ($\text{Nm}^3\text{ CH}_4/\text{t OKM}$) | Yaş $\text{CH}_4$ ($y_i^{\text{lit}}$, $\text{Nm}^3/\text{t yaş}$) | Varsayılan Maliyet (₺/t) | Yaklaşık Ölçek (€/t) | Varsayılan Min–Max Stok (t/gün) |
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -226,7 +226,7 @@ Son değerlendirme penceresi (son 6 saat özeti ve anlık son nokta) üzerinden 
 - **Çeviri Fonksiyonu:** `t(key: str, lang: str = "en", **kwargs) -> str`. Bilinmeyen dil kodunda güvenli olarak `"en"`ye, eksik anahtarda okunabilir anahtar fallback'ine düşer.
 - **Anahtar İsimlendirme Uzayları:**
   - `app.*` (alt başlık, şeffaflık notu, sentetik veri uyarısı)
-  - `nav.*` (üst navigasyon, `EN | TR` dil seçici, Modül 1 & Modül 2 kartları)
+  - `nav.*` (üst navigasyon, `₺ | €` para birimi seçici, `EN | TR` dil seçici, Modül 1 & Modül 2 başlıkları)
   - `feedstock.*` (`cow_manure`, `corn_silage`, `food_waste`, `poultry_manure`, `agri_residue` etiketleri)
   - `module1.*` (kaydırıcılar, KPI kartları, Baz vs. Optimize tablo ve grafik başlıkları)
   - `module2.*` (senaryo seçici, sensör kartları, anomali zaman çizelgesi, eylem kartı başlıkları)
@@ -235,7 +235,7 @@ Son değerlendirme penceresi (son 6 saat özeti ve anlık son nokta) üzerinden 
 - **Otomatik Doğrulama (`tests/test_i18n.py`):** `set(TRANSLATIONS["en"].keys()) == set(TRANSLATIONS["tr"].keys())` eşitliği ve tüm değerlerin boş olmayan metin (`str`) olduğu birim testleriyle garanti altına alınır.
 
 ### 5.2 Streamlit Cloud ve Tekrarlanabilirlik Standartları
-- `app.py` kök dizinde konumlanır; sayfa başlığı sabit `BioEnergy Plant Decision Suite`, alt başlık seçili dile göre dinamik render edilir. Arayüz varsayılan olarak **İngilizce (`EN`)** açılır; üst sağdaki `EN | TR` geçişiyle tek tıkta Türkçe'ye geçilir.
+- `app.py` kök dizinde konumlanır; sayfa başlığı sabit `BioEnergy Plant Decision Suite`, alt başlık seçili dile göre dinamik render edilir. Arayüz varsayılan olarak **İngilizce (`EN`)** ve **TL (`₺`)** ile açılır; üst sağdaki `₺ | €` ve `EN | TR` geçişleriyle tek tıkta Euro görünümüne veya Türkçe'ye geçilir (`eur_tl_rate` varsayılan `55,50` olup arayüzden canlı değiştirilebilir).
 - Global `RANDOM_SEED = 42` (`src/data/constants.py`) tüm veri üreticileri ve scikit-learn tahminleyicileri tarafından paylaşılır.
 - `@st.cache_data` yalnızca deterministik veri setleri (`load_historical_data`, `load_telemetry_scenario`) için; `@st.cache_resource` eğitilmiş ML modelleri (`get_yield_predictor`, `get_anomaly_detector`) için zorunlu olarak kullanılır. Böylece slider değişimlerinde veya TR/EN geçişinde model yeniden eğitimi yapılmaz.
 
@@ -270,6 +270,8 @@ bioenergy-plant-decision-suite/
 │   │   └── anomaly_detector.py     # Rolling features + IsolationForest + çapraz sensör eylem motoru
 │   └── ui/
 │       ├── __init__.py
+│       ├── styles.py               # ISA-101 tasarım sistemi, Plotly teması, sparkline ve ipuçları
+│       ├── currency.py             # Sunum katmanı TL / EUR dönüşüm ve rozet biçimlendirme yardımcıları
 │       ├── i18n.py                 # TR/EN tam sözlük ve t(key, lang) yardımcısı
 │       ├── module1_view.py         # Modül 1 UI (rasyon optimizatörü, Plotly, metodoloji kutusu)
 │       └── module2_view.py         # Modül 2 UI (telemetri, anomali paneli, operatör eylem kartları)
@@ -278,6 +280,7 @@ bioenergy-plant-decision-suite/
     ├── test_data.py                # Faz 1: Veri sabitleri, determinizm ve telemetri şema testleri
     ├── test_optimizer.py           # Faz 2: C/N, KM%, OLR, infeasible, gate fee ve ML denetim testleri
     ├── test_anomaly.py             # Faz 3: 4 senaryo, drift vs. asidoz ayrımı, ham kod testleri
+    ├── test_currency.py            # Sunum katmanı TL / EUR dönüşüm ve format testleri
     └── test_i18n.py                # Faz 4: TR/EN anahtar eşitliği ve boş değer kontrolü
 ```
 

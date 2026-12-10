@@ -18,18 +18,18 @@
 Proje; **Technical Product Owner**, **Endüstri / Yöneylem Araştırması Mühendisi** ve **Veri Bilimcisi** disiplinlerini tek bir deterministik (`RANDOM_SEED = 42`) ve modüler kod tabanında birleştirir:
 - **Sıfır Saha Bağımlılığı:** Literatür aralıklarından üretilmiş `730` günlük sentetik tarihsel besleme ve `168` saatlik 4 senaryolu SCADA telemetri verileriyle çalışır; sentetik veri sınırlarını ve sabit gider öncesi brüt marj kapsamını şeffafça beyan eder.
 - **Jenerik Referans Tesis:** Kod tabanında ve dokümanlarda hiçbir gerçek şirket, belediye veya tesis adı geçmez.
-- **ISA-101 High-Performance HMI:** Yan menüsüz sakin kontrol odası zemini (`#F4F5F7`), tek etkileşim rengi Endüstriyel Petrol (`#0E7490`), form korumalı popover kontrolleri, inline SVG kıvılcım çizgileri (sparkline), her kutu ve kontrolde 3 parçalı `?` ipuçları ve model yeniden eğitimi olmadan çalışan **`EN | TR`** dil geçişi (varsayılan `EN`) sunar.
+- **ISA-101 High-Performance HMI:** Yan menüsüz sakin kontrol odası zemini (`#F4F5F7`), tek etkileşim rengi Endüstriyel Petrol (`#0E7490`), form korumalı popover kontrolleri, inline SVG kıvılcım çizgileri (sparkline), her kutu ve kontrolde 3 parçalı `?` ipuçları, model yeniden eğitimi olmadan çalışan **`EN | TR`** dil geçişi (varsayılan `EN`) ve ayarlanabilir referans kurlu tek tık **`TL | EUR` (`₺ | €`) anlık gösterim geçişi** sunar.
 
 ---
 
 ## 2. Canlı Demo ve Arayüz Önizleme
 
 - **Canlı Uygulama URL'i:** [`https://bioenergy-plant-decision-suite.streamlit.app/`](https://bioenergy-plant-decision-suite.streamlit.app/)
-- **Kullanım Notu:** Uygulama varsayılan olarak İngilizce (`EN`) açılır; sağ üstteki **`EN | TR`** düğmesiyle anında Türkçe arayüze geçilebilir ve **`ⓘ Metodoloji`** açılır penceresinden tüm birim maliyet ile denklem varsayımları incelenebilir.
+- **Kullanım Notu:** Uygulama varsayılan olarak İngilizce (`EN`) ve Türk Lirası (`₺`) ile açılır; sağ üstteki **`EN | TR`** ve **`₺ | €`** düğmeleriyle anında Türkçe arayüze ve Euro görünümüne geçilebilir, `Fiyat & Tarife` popover'ından `EUR/TL` kuru canlı ayarlanabilir ve **`ⓘ Metodoloji`** penceresinden tüm varsayımlar incelenebilir.
 
 ### Modül 1 - Atık Rasyonu Optimizatörü
 ![Modül 1 - Atık Rasyonu Optimizatörü](docs/images/01_feedstock_optimizer.png)
-*Modül 1 (Rasyon Optimizatörü): ML Dijital İkiz denetimli +%19,2 günlük brüt marj artışını (54.450 TL/gün), Güvenli Bant içindeki biyokimyasal dengeyi (C/N 20,0, KM %14,0, OLR 4,50), Baz vs. Optimize reçete kıyasını ve Finansal Şelale grafiğini tek ekranda sunar.*
+*Modül 1 (Rasyon Optimizatörü - sağ üstteki ₺ | € geçişiyle EUR görünümünde): ML Dijital İkiz denetimli +%19,2 günlük brüt marj artışını (€981/gün, ≈ 54.450 ₺/gün), Güvenli Bant içindeki biyokimyasal dengeyi (C/N 20,0, KM %14,0, OLR 4,50), Baz vs. Optimize reçete kıyasını ve Finansal Şelale grafiğini tek ekranda sunar.*
 
 ### Modül 2 - Asidoz Erken Uyarısı (32 Saat Öncü Süre)
 ![Modül 2 - Asidoz Erken Uyarısı](docs/images/02_early_warning_acidosis.png)
@@ -72,7 +72,7 @@ Proje; **Technical Product Owner**, **Endüstri / Yöneylem Araştırması Mühe
 
 ## 4. Şeffaf Ekonomik ve Biyokimyasal Varsayımlar (Aralık 2026 Ölçeği)
 
-Tüm optimizasyonlar **TL (₺)** üzerinden yürütülür. Yaklaşık Euro (€) değerleri yalnızca uluslararası ölçek karşılaştırması için **Aralık 2026 referans kur varsayımı (`1 EUR = 55,50 TL`)** ile hesaplanmıştır.
+Tüm optimizasyonlar kesin olarak **TL (₺)** üzerinden yürütülür. **Aralık 2026 referans kur varsayımı (`1 EUR = 55,50 TL`)** başlangıç değeridir; kur arayüzden canlı değiştirilebilir (`20,0 - 150,0`) ve para birimi dönüşümü optimizasyon determinizmini bozmamak için yalnızca sunum katmanında (`src/ui/currency.py`) gerçekleştirilir.
 
 | Ham Kod          | Hammadde                 | KM (%) | OKM/KM (%) | Yaş OKM (%) | İçsel C/N | BMP (Nm³/t OKM) | Yaş CH4 (Nm³/t) | Varsayılan Maliyet (₺/t) | Yaklaşık Ölçek (€/t) | Varsayılan Stok (t/gün) |
 | ---------------- | ------------------------ | -----: | ---------: | ----------: | --------: | --------------: | --------------: | ------------------------ | -------------------: | ----------------------: |
@@ -108,7 +108,7 @@ python -m venv .venv
 # 3. Bağımlılıkları yükleyin
 pip install -r requirements.txt
 
-# 4. Tüm birim testlerini çalıştırın (25 test)
+# 4. Tüm birim testlerini çalıştırın (28 test)
 pytest -v
 
 # 5. Streamlit uygulamasını başlatın
@@ -130,7 +130,7 @@ bioenergy-plant-decision-suite/
 ├── LICENSE                         # MIT Lisansı
 ├── docs/
 │   ├── images/
-│   │   ├── 01_feedstock_optimizer.png    # Modül 1 ISA-101 kontrol odası ekran görüntüsü
+│   │   ├── 01_feedstock_optimizer.png    # Modül 1 ISA-101 kontrol odası ekran görüntüsü (EUR görünümü)
 │   │   ├── 02_early_warning_acidosis.png # Modül 2 asidoz kritik uyarı ekran görüntüsü
 │   │   └── 03_ph_drift_proof.png         # Modül 2 pH sapması çapraz kanıt ekran görüntüsü
 │   ├── SPEC.md                     # Teknik spesifikasyon ve matematiksel formülasyonlar
@@ -147,6 +147,7 @@ bioenergy-plant-decision-suite/
 │   │   └── anomaly_detector.py     # IsolationForest (1.680s) + çapraz sensör kök neden motoru
 │   └── ui/
 │       ├── styles.py               # ISA-101 CSS tokenları, Plotly tema yardımcısı, SVG sparkline, ipuçları
+│       ├── currency.py             # Sunum katmanı TL / EUR dönüşüm ve karşıt rozet biçimlendiricisi
 │       ├── i18n.py                 # Merkezi EN/TR sözlük ve 3 parçalı ipucu çevirileri
 │       ├── module1_view.py         # Modül 1 komut şeridi, KPI kartları, şelale ve kısıt çubukları
 │       └── module2_view.py         # Modül 2 alarm öncelikli şerit, sparkline kartlar ve 4 sekmeli tanı
@@ -154,7 +155,8 @@ bioenergy-plant-decision-suite/
     ├── test_data.py                # Sabitler, baz fizibilite ve telemetri fiziksel imza testleri
     ├── test_optimizer.py           # Doğrusallaştırılmış C/N, KM%, OLR, kabul ücreti ve infeasible testleri
     ├── test_anomaly.py             # 4 senaryo sınıflandırma ve asidoz vs. pH drift ayrım testleri
-    └── test_i18n.py                # EN/TR anahtar eşitliği, yer tutucu ve sıfır em-dash testleri
+    ├── test_currency.py            # TL/EUR dönüşüm, negatif kabul ücreti ve ikincil rozet testleri
+    └── test_i18n.py                # EN/TR anahtar eşitliği, format parametreleri ve sıfır em-dash testleri
 ```
 
 ---

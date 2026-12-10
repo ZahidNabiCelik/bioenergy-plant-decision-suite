@@ -29,8 +29,8 @@ Orta-büyük ölçekli biyometanizasyon tesislerinde günlük kârlılık ve pro
 | **Veri Kaynağı** | Literatür tabanlı (KTBL, FNR, Weiland 2010) deterministik (`RANDOM_SEED = 42`) `730` günlük besleme ve `168` saatlik 4 senaryolu IoT telemetri simülasyonu | Canlı PLC/SCADA OPC-UA/Modbus TCP yazma veya gerçek tesis veri tabanı bağlantısı |
 | **Optimizasyon** | `GradientBoostingRegressor` sıcaklık düzeltme katsayısı $\alpha(T)$ + doğrusallaştırılmış `PuLP (CBC)` günlük rasyon optimizasyonu + ML Dijital İkiz denetimi | Kapalı döngü (closed-loop) otomatik besleme pompası kontrolü |
 | **Erken Uyarı** | `10` normal çalıştırma (`1.680 saat`) üzerinde eğitilmiş `IsolationForest` + çapraz sensör kurallarıyla kök neden ve öncelikli operatör eylem kodları | SMS / WhatsApp / SCADA siren donanım tetikleme entegrasyonu |
-| **Finansal Kapsam** | Sabit O&M, işçilik, digestat lojistiği ve amortisman öncesi **brüt hammadde kâr marjı** (`Elektrik Geliri - Net Hammadde Maliyeti`), Aralık 2026 TL/EUR ölçeği (`1 EUR = 55,50 TL`) | Tam tesis bilançosu, kredi geri ödeme veya garanti edilmiş net yatırım geri dönüşü (ROI) iddiası |
-| **Arayüz & Dil** | Yan menüsüz ISA-101 High-Performance HMI, Endüstriyel Petrol (`#0E7490`) vurgu, varsayılan İngilizce (`EN | TR` tek tık geçiş), 3 parçalı `?` ipuçları | Çoklu tesis yetki/kullanıcı yönetimi (RBAC) ve mobil yerel uygulama |
+| **Finansal Kapsam** | Sabit O&M, işçilik, digestat lojistiği ve amortisman öncesi **brüt hammadde kâr marjı** (`Elektrik Geliri - Net Hammadde Maliyeti`), Aralık 2026 varsayılan `1 EUR = 55,50 TL` (arayüzden canlı ayarlanabilir) ve sunum katmanı `TL \| EUR` dönüşümü | Tam tesis bilançosu, kredi geri ödeme veya garanti edilmiş net yatırım geri dönüşü (ROI) iddiası |
+| **Arayüz & Dil** | Yan menüsüz ISA-101 High-Performance HMI, Endüstriyel Petrol (`#0E7490`) vurgu, varsayılan İngilizce (`EN \| TR`) ve `₺ \| €` tek tık geçişler, 3 parçalı `?` ipuçları | Çoklu tesis yetki/kullanıcı yönetimi (RBAC) ve mobil yerel uygulama |
 
 ---
 
@@ -52,7 +52,7 @@ Kullanıcı testleri ve endüstriyel kontrol odası standartları doğrultusunda
 - **Alarm Odaklı Renk Disiplini:** Dekoratif çok renklilik yasaklanmıştır. Tek etkileşim rengi Endüstriyel Petrol (`#0E7490`) olup, kırmızı (`#DC2626`) yalnızca gerçek `critical` arıza ve `infeasible` hata durumlarına ayrılmıştır. Hiçbir durum yalnızca renkle ifade edilmez; her zaman ok (`▲ / ▼`), simge (`✓ / ■`) ve metin etiketi birlikte sunulur.
 - **Üst Komut Şeridi ve Form Stabilitesi:** Modül 1'deki parametre kontrolleri popover içindeki `st.form` bloklarına alınarak sürükleme sırasında anlık sıçrama önlenmiştir.
 - **Her Kart ve Kontrolde 3 Parçalı `?` İpucu:** Her KPI, sensör ve kısıt göstergesinde basit tanım + hesaplama + referans aralığı içeren anında açılır ipucu yer alır.
-- **Uluslararası Portfolyo ve Saha Uyumu (`EN | TR`):** Varsayılan açılış dili İngilizce (`en`) olup tek tıkla Türkçe (`tr`) arayüze geçilir; modeller önbellekte tutulduğu için dil değişiminde sıfır gecikme yaşanır.
+- **Uluslararası Portfolyo ve Saha Uyumu (`EN | TR` & `₺ | €`):** Varsayılan açılış dili İngilizce (`en`) ve para birimi TL (`₺`) olup üst sağdan tek tıkla Türkçe (`tr`) ve Euro (`€`) görünümüne geçilir; modeller önbellekte tutulduğu ve para birimi dönüşümü yalnızca sunum katmanında yapıldığı için sıfır gecikme ve tam determinizm sağlanır.
 
 ---
 
@@ -81,7 +81,7 @@ Kullanıcı testleri ve endüstriyel kontrol odası standartları doğrultusunda
 ### 5.2 Teknik Gereksinimler ve Kalite Kapıları
 - **NFR-01 (Determinizm):** Global `RANDOM_SEED = 42` ile her çalıştırmada birebir aynı veri, model ve optimizasyon sonuçları elde edilmelidir.
 - **NFR-02 (Performans & Önbellekleme):** Veri üretimi `@st.cache_data`, ML modelleri `@st.cache_resource` ile önbelleklenmeli; slider değişimi veya dil geçişinde yeniden eğitim yapılmamalıdır.
-- **NFR-03 (Test Kapsamı):** Veri, optimizasyon, anomali ayrımı ve i18n tutarlılığı dahil `25` otomatik `pytest` birim testi hatasız geçmelidir.
+- **NFR-03 (Test Kapsamı):** Veri, optimizasyon, anomali ayrımı, sunum katmanı para birimi dönüşümü ve i18n tutarlılığı dahil `28` otomatik `pytest` birim testi hatasız geçmelidir.
 
 ---
 

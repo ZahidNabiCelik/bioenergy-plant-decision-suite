@@ -100,7 +100,7 @@ Feature: Cached Bilingual EN/TR Switch and ISA-101 Tooltips
 
 | Yol Haritası Fazı | Sprint Kapsamı | Temel Teslimatlar | Çıkış Kriteri (DoD) |
 |---|---|---|---|
-| **Faz 1: Dijital Laboratuvar & MVP** *(Tamamlandı)* | Sprint 1 - 3 | Literatür veri çekirdeği (`730g` + `168s`), ML + doğrusallaştırılmış PuLP optimizatörü, 10 çalıştırmalı (`1.680s`) `IsolationForest` + çapraz sensör motoru, yan menüsüz ISA-101 Streamlit arayüzü, `EN | TR` i18n ve PO doküman paketi | `25/25` pytest yeşil, `import app` duman testi ve headless `AppTest` akışı hatasız |
+| **Faz 1: Dijital Laboratuvar & MVP** *(Tamamlandı)* | Sprint 1 - 3 | Literatür veri çekirdeği (`730g` + `168s`), ML + doğrusallaştırılmış PuLP optimizatörü, 10 çalıştırmalı (`1.680s`) `IsolationForest` + çapraz sensör motoru, yan menüsüz ISA-101 Streamlit arayüzü, `EN \| TR` i18n, sunum katmanı `TL \| EUR` dönüşümü ve PO doküman paketi | `28/28` pytest yeşil, `import app` duman testi ve headless `AppTest` akışı hatasız |
 | **Faz 2: Saha Pilotu & Salt-Okunur SCADA Entegrasyonu** | Sprint 4 - 6 | OPC-UA / Modbus TCP salt-okunur telemetri bağlayıcısı, tesisin kendi laboratuvar BMP ve KOİ/AKM analizleriyle `MethaneYieldPredictor` yeniden kalibrasyonu, gölge modda (shadow mode) 60 günlük operatör karar doğrulama günlüğü | Gölge modda yanlış kritik alarm oranı `< %2`, gerçek saha R² `>= 0,88` |
 | **Faz 3: Ölçekleme & Çoklu Tesis Portföyü** | Sprint 7 - 9 | Birden fazla reaktör ve çoklu tesis karşılaştırma görünümü, saatlik PTF/YEKDEM elektrik fiyat eğrisine göre gaz depolama (balon) optimizasyonu, digestat katı/sıvı gübre değerleme modülü, RBAC yetkilendirme | Çoklu tesis bulut dağıtımı ve otomatik haftalık performans raporu |
 
@@ -129,7 +129,7 @@ flowchart TD
     E --> F["Non-Linear Digital Twin Denetimi<br/>ML Bazli Brut Marj & LP-ML Sapma Raporu"]
     B --> G["Modul 2 Anomali Motoru<br/>10 Normal Seri (1.680s) IsolationForest + Kayan Oznitelikler"]
     G --> H["Capraz Sensor Tutarlilik Kurallari<br/>acidosis_onset vs. ph_sensor_drift vs. heater_failure"]
-    F --> I["ISA-101 High-Performance HMI<br/>app.py + src/ui/ (styles, module1_view, module2_view)"]
+    F --> I["ISA-101 High-Performance HMI<br/>app.py + src/ui/ (styles, currency, module1_view, module2_view)"]
     H --> I
     J["Merkezi Sozluk Katmani<br/>src/ui/i18n.py (EN Varsayilan | TR Gecis + 3-Parcali Tooltip)"] --> I
 ```
