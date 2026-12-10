@@ -1,6 +1,13 @@
 # BioEnergy Plant Decision Suite - Biyogaz Tesisi Rasyon Optimizasyonu ve Erken Uyarı Platformu
 
-> **[English Documentation (README.md)](README.md)** | **[Teknik Spesifikasyon (SPEC.md)](docs/SPEC.md)** | **[Ürün Gereksinimleri (PRD.md)](docs/PRD.md)** | **[Agile Yol Haritası (AGILE_ROADMAP.md)](docs/AGILE_ROADMAP.md)**
+[![Canlı Demo](https://img.shields.io/badge/Canl%C4%B1_Demo-Streamlit_Cloud-0E7490?style=flat-square&logo=streamlit&logoColor=white)](https://bioenergy-plant-decision-suite.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-334155?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![UI Standardı](https://img.shields.io/badge/UI-ISA--101_HMI-0E7490?style=flat-square)](docs/SPEC.md)
+[![i18n](https://img.shields.io/badge/i18n-EN_%7C_TR-475569?style=flat-square)](src/ui/i18n.py)
+[![Lisans: MIT](https://img.shields.io/badge/Lisans-MIT-059669?style=flat-square)](LICENSE)
+
+> **Canlı Demo:** [**BioEnergy Plant Decision Suite Uygulamasını Başlat (Streamlit Cloud)**](https://bioenergy-plant-decision-suite.streamlit.app/) (`https://bioenergy-plant-decision-suite.streamlit.app/`)  
+> **Dokümantasyon:** [English Documentation (README.md)](README.md) | [Teknik Spesifikasyon (SPEC.md)](docs/SPEC.md) | [Ürün Gereksinimleri (PRD.md)](docs/PRD.md) | [Agile Yol Haritası (AGILE_ROADMAP.md)](docs/AGILE_ROADMAP.md)
 
 ---
 
@@ -15,10 +22,22 @@ Proje; **Technical Product Owner**, **Endüstri / Yöneylem Araştırması Mühe
 
 ---
 
-## 2. Canlı Demo
+## 2. Canlı Demo ve Arayüz Önizleme
 
-- **Streamlit Community Cloud:** [`https://bioenergy-plant-decision-suite.streamlit.app`](https://bioenergy-plant-decision-suite.streamlit.app) *(yayın yer tutucusu - Streamlit Community Cloud bağlantısı sonrası güncel link eklenecektir)*
+- **Canlı Uygulama URL'i:** [`https://bioenergy-plant-decision-suite.streamlit.app/`](https://bioenergy-plant-decision-suite.streamlit.app/)
 - **Kullanım Notu:** Uygulama varsayılan olarak İngilizce (`EN`) açılır; sağ üstteki **`EN | TR`** düğmesiyle anında Türkçe arayüze geçilebilir ve **`ⓘ Metodoloji`** açılır penceresinden tüm birim maliyet ile denklem varsayımları incelenebilir.
+
+### Modül 1 - Atık Rasyonu Optimizatörü
+![Modül 1 - Atık Rasyonu Optimizatörü](docs/images/01_feedstock_optimizer.png)
+*Modül 1 (Rasyon Optimizatörü): ML Dijital İkiz denetimli +%19,2 günlük brüt marj artışını (54.450 TL/gün), Güvenli Bant içindeki biyokimyasal dengeyi (C/N 20,0, KM %14,0, OLR 4,50), Baz vs. Optimize reçete kıyasını ve Finansal Şelale grafiğini tek ekranda sunar.*
+
+### Modül 2 - Asidoz Erken Uyarısı (32 Saat Öncü Süre)
+![Modül 2 - Asidoz Erken Uyarısı](docs/images/02_early_warning_acidosis.png)
+*Modül 2 (Erken Uyarı & Telemetri - Asidoz Başlangıcı): 76. saatte uyarıdan 108. saatte kritik düzeye geçerek 32 saatlik erken uyarı öncü süresi sağlar; sensör durum kartlarını ve ikili eksenli pH / FOS-TAC akışını gösterir.*
+
+### Modül 2 - İzole pH Sensör Sapması Kanıtı (Sıfır Yanlış Kritik Alarm)
+![Modül 2 - İzole pH Sensör Sapması Kanıtı](docs/images/03_ph_drift_proof.png)
+*Modül 2 (Çapraz Sensör Asidoz vs. Sapma Kanıtı): İzole pH probu kalibrasyon sapmasında FOS/TAC (0,276) ve CH4% (%56,50) kararlı kaldığından yanlış kritik duruş üretmez ve "Beslemeyi Kesme - Kalibrasyon Gerekli" uyarısı verir.*
 
 ---
 
@@ -55,13 +74,13 @@ Proje; **Technical Product Owner**, **Endüstri / Yöneylem Araştırması Mühe
 
 Tüm optimizasyonlar **TL (₺)** üzerinden yürütülür. Yaklaşık Euro (€) değerleri yalnızca uluslararası ölçek karşılaştırması için **Aralık 2026 referans kur varsayımı (`1 EUR = 55,50 TL`)** ile hesaplanmıştır.
 
-| Ham Kod | Hammadde | KM (%) | OKM/KM (%) | Yaş OKM (%) | İçsel C/N | BMP (Nm³/t OKM) | Yaş CH4 (Nm³/t) | Varsayılan Maliyet (₺/t) | Yaklaşık Ölçek (€/t) | Varsayılan Stok (t/gün) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `cow_manure` | İnek Gübresi | %8,5 | %80,0 | %6,80 | 17,0 | 210 | 14,28 | 175 ₺ | ~3,15 € | 50 - 80 |
-| `corn_silage` | Mısır Silajı | %32,0 | %95,0 | %30,40 | 37,9 | 340 | 103,36 | 1.950 ₺ | ~35,14 € | 0 - 20 |
-| `food_waste` | Gıda / Hal Atığı | %20,0 | %90,0 | %18,00 | 18,0 | 450 | 81,00 | -75 ₺ *(kabul ücreti)* | ~-1,35 € | 0 - 15 |
-| `poultry_manure` | Tavuk Gübresi | %26,0 | %75,0 | %19,50 | 8,0 | 260 | 50,70 | 260 ₺ | ~4,68 € | 0 - 12 |
-| `agri_residue` | Bitkisel / Tarımsal Posa | %18,0 | %88,0 | %15,84 | 40,0 | 280 | 44,35 | 465 ₺ | ~8,38 € | 0 - 20 |
+| Ham Kod          | Hammadde                 | KM (%) | OKM/KM (%) | Yaş OKM (%) | İçsel C/N | BMP (Nm³/t OKM) | Yaş CH4 (Nm³/t) | Varsayılan Maliyet (₺/t) | Yaklaşık Ölçek (€/t) | Varsayılan Stok (t/gün) |
+| ---------------- | ------------------------ | -----: | ---------: | ----------: | --------: | --------------: | --------------: | ------------------------ | -------------------: | ----------------------: |
+| `cow_manure`     | İnek Gübresi             |   %8,5 |      %80,0 |       %6,80 |      17,0 |             210 |           14,28 | `175 ₺`                  | ~3,15 €              |                 50 - 80 |
+| `corn_silage`    | Mısır Silajı             |  %32,0 |      %95,0 |      %30,40 |      37,9 |             340 |          103,36 | `1.950 ₺`                | ~35,14 €             |                  0 - 20 |
+| `food_waste`     | Gıda / Hal Atığı         |  %20,0 |      %90,0 |      %18,00 |      18,0 |             450 |           81,00 | `-75 ₺` *(kabul ücreti)* | ~-1,35 €             |                  0 - 15 |
+| `poultry_manure` | Tavuk Gübresi            |  %26,0 |      %75,0 |      %19,50 |       8,0 |             260 |           50,70 | `260 ₺`                  | ~4,68 €              |                  0 - 12 |
+| `agri_residue`   | Bitkisel / Tarımsal Posa |  %18,0 |      %88,0 |      %15,84 |      40,0 |             280 |           44,35 | `465 ₺`                  | ~8,38 €              |                  0 - 20 |
 
 - **Enerji & Tarife Varsayımları:** $1\text{ Nm}^3\text{ CH}_4 \approx 9{,}97\text{ kWh}_{\text{th}}$, CHP elektriksel verimi $\eta_{\text{el}} = \%39{,}0$ ($3{,}8883\text{ kWh}_{\text{el}}/\text{Nm}^3$), varsayılan tarife `5,80 ₺/kWh` (~`0,105 €/kWh`, arayüz aralığı `3,50 - 9,00 ₺/kWh`) $\rightarrow$ **`22,5521 ₺/Nm³ CH4`** (~`0,406 €/Nm³`).
 - **Finansal Kapsam Notu:** Raporlanan kârlar sabit tesis bakım-onarım (O&M), işçilik, digestat lojistiği ve amortisman giderleri **öncesindeki brüt hammadde kâr marjını** ifade eder. Baz ve optimize rasyon her iki tarafta da tutarlı olarak ML Dijital İkiz modeliyle değerlendirilir.
@@ -94,6 +113,48 @@ pytest -v
 
 # 5. Streamlit uygulamasını başlatın
 streamlit run app.py
+```
+
+---
+
+## 7. Proje Klasör Yapısı
+
+```text
+bioenergy-plant-decision-suite/
+├── .streamlit/
+│   └── config.toml                 # Endüstriyel Petrol (#0E7490) ISA-101 açık tema
+├── app.py                          # Kök Streamlit giriş noktası (@st.cache_data & tembel @st.cache_resource)
+├── requirements.txt                # Streamlit Community Cloud uyumlu doğrulanmış bağımlılıklar
+├── README.md                       # Ana portfolyo dokümantasyonu (EN + TR özet)
+├── README.tr.md                    # Tam Türkçe dokümantasyon
+├── LICENSE                         # MIT Lisansı
+├── docs/
+│   ├── images/
+│   │   ├── 01_feedstock_optimizer.png    # Modül 1 ISA-101 kontrol odası ekran görüntüsü
+│   │   ├── 02_early_warning_acidosis.png # Modül 2 asidoz kritik uyarı ekran görüntüsü
+│   │   └── 03_ph_drift_proof.png         # Modül 2 pH sapması çapraz kanıt ekran görüntüsü
+│   ├── SPEC.md                     # Teknik spesifikasyon ve matematiksel formülasyonlar
+│   ├── PRD.md                      # Ürün Gereksinimleri Dokümanı (TR)
+│   └── AGILE_ROADMAP.md            # Gherkin User Story'ler, 3 fazlı yol haritası ve Mermaid diyagramı
+├── src/
+│   ├── data/
+│   │   ├── constants.py            # RANDOM_SEED=42, PlantConfig, 5 hammadde parametresi, BASELINE_RATION
+│   │   ├── feedstock_generator.py  # 730 günlük deterministik doğrusal olmayan verim üreteci
+│   │   └── telemetry_simulator.py  # 4 senaryolu 168s saatlik telemetri simülatörü ve 10 normal seri
+│   ├── models/
+│   │   ├── yield_predictor.py      # GradientBoostingRegressor Dijital İkiz ve alpha(T) düzeltmesi
+│   │   ├── optimizer.py            # PuLP (CBC) doğrusallaştırılmış LP optimizatörü + ML denetimi
+│   │   └── anomaly_detector.py     # IsolationForest (1.680s) + çapraz sensör kök neden motoru
+│   └── ui/
+│       ├── styles.py               # ISA-101 CSS tokenları, Plotly tema yardımcısı, SVG sparkline, ipuçları
+│       ├── i18n.py                 # Merkezi EN/TR sözlük ve 3 parçalı ipucu çevirileri
+│       ├── module1_view.py         # Modül 1 komut şeridi, KPI kartları, şelale ve kısıt çubukları
+│       └── module2_view.py         # Modül 2 alarm öncelikli şerit, sparkline kartlar ve 4 sekmeli tanı
+└── tests/
+    ├── test_data.py                # Sabitler, baz fizibilite ve telemetri fiziksel imza testleri
+    ├── test_optimizer.py           # Doğrusallaştırılmış C/N, KM%, OLR, kabul ücreti ve infeasible testleri
+    ├── test_anomaly.py             # 4 senaryo sınıflandırma ve asidoz vs. pH drift ayrım testleri
+    └── test_i18n.py                # EN/TR anahtar eşitliği, yer tutucu ve sıfır em-dash testleri
 ```
 
 ---

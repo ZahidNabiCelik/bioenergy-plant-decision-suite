@@ -1,6 +1,15 @@
 # BioEnergy Plant Decision Suite - Biogas Feedstock Optimization & Digester Early Warning Platform
 
-> **Türkçe Özet (TR Summary):** Bu açık kaynaklı portfolyo projesi; fiziksel sensör veya tesis erişimi gerektirmeden orta-büyük ölçekli bir mezofilik biyogaz tesisini (`1,5 MWe` CHP, `3.000 m³` reaktör, `120 ton/gün` kapasite) dijital laboratuvar olarak modeller. **Modül 1** (`GradientBoostingRegressor` + doğrusallaştırılmış `PuLP` optimizasyonu) günlük brüt hammadde marjını artırırken **Modül 2** (`1.680 saat` normal seriyle eğitilmiş `IsolationForest` + çapraz sensör kuralları) asidozu erken yakalar ve izole pH probu sapmasında gereksiz duruşları önler. Detaylı Türkçe dokümantasyon için [README.tr.md](README.tr.md), ürün gereksinimleri için [docs/PRD.md](docs/PRD.md) ve Agile yol haritası için [docs/AGILE_ROADMAP.md](docs/AGILE_ROADMAP.md) dosyalarına göz atabilirsiniz.
+[![Live Demo](https://img.shields.io/badge/Live_Demo-Streamlit_Cloud-0E7490?style=flat-square&logo=streamlit&logoColor=white)](https://bioenergy-plant-decision-suite.streamlit.app/)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-334155?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
+[![UI Standard](https://img.shields.io/badge/UI-ISA--101_HMI-0E7490?style=flat-square)](docs/SPEC.md)
+[![i18n](https://img.shields.io/badge/i18n-EN_%7C_TR-475569?style=flat-square)](src/ui/i18n.py)
+[![License: MIT](https://img.shields.io/badge/License-MIT-059669?style=flat-square)](LICENSE)
+
+> **Live Demo:** [**Launch BioEnergy Plant Decision Suite on Streamlit Cloud**](https://bioenergy-plant-decision-suite.streamlit.app/) (`https://bioenergy-plant-decision-suite.streamlit.app/`)  
+> **Documentation:** [Türkçe Dokümantasyon (README.tr.md)](README.tr.md) | [Technical Specification (SPEC.md)](docs/SPEC.md) | [PRD (TR)](docs/PRD.md) | [Agile Roadmap (TR)](docs/AGILE_ROADMAP.md)
+>
+> **Türkçe Özet:** Bu açık kaynaklı portfolyo projesi; fiziksel sensör veya tesis erişimi gerektirmeden orta-büyük ölçekli bir mezofilik biyogaz tesisini (`1,5 MWe` CHP, `3.000 m³` reaktör, `120 ton/gün` kapasite) dijital laboratuvar olarak modeller. **Modül 1** (`GradientBoostingRegressor` + doğrusallaştırılmış `PuLP` optimizasyonu) günlük brüt hammadde marjını artırırken **Modül 2** (`1.680 saat` normal seriyle eğitilmiş `IsolationForest` + çapraz sensör kuralları) asidozu erken yakalar ve izole pH probu sapmasında gereksiz duruşları önler. Tam Türkçe dokümantasyon için [README.tr.md](README.tr.md) dosyasını inceleyebilirsiniz.
 
 ---
 
@@ -10,15 +19,27 @@
 
 Rather than treating machine learning, mathematical optimization, and control-room UX as isolated scripts, this repository integrates them into a single modular, deterministic (`RANDOM_SEED = 42`), and reproducible product:
 - **Zero Physical Access Required:** Runs completely on literature-grounded synthetic data (`730` daily feedstock records and `168`-hour telemetry streams across 4 field fault scenarios), with explicit transparency around synthetic boundaries and pre-O&M gross feedstock margin reporting.
-- **No Generic Company Names:** All parameters represent a generic `1.5 MWe` CHP (`36,000 kWh_el/day` ceiling), `3,000 m³` mesophilic digester, `120 t/day` wet-feed reference facility.
+- **Generic Reference Facility:** Zero real company, municipality, or plant names appear anywhere in code or docs; all parameters represent a generic `1.5 MWe` CHP (`36,000 kWh_el/day` ceiling), `3,000 m³` mesophilic digester, `120 t/day` wet-feed reference facility.
 - **ISA-101 High-Performance HMI:** Built on a calm `#F4F5F7` control-room canvas with Industrial Petrol (`#0E7490`) interactions, no cluttered sidebar, form-stabilized popover controls, inline SVG sparklines, 3-part `?` tooltips on every card and control, and **English default (`EN | TR` single-click toggle)** with zero model retraining on switch.
 
 ---
 
-## 2. Live Demo
+## 2. Live Demo & Interface Preview
 
-- **Streamlit Community Cloud:** [`https://bioenergy-plant-decision-suite.streamlit.app`](https://bioenergy-plant-decision-suite.streamlit.app) *(deployment placeholder - update URL once connected on Streamlit Community Cloud)*
-- **Default Experience:** Launches in **English (`EN`)** with one-click **`EN | TR`** switching in the top-right header bar and an expandable **`ⓘ Methodology`** popover detailing all literature parameters and December 2026 cost assumptions.
+- **Production URL:** [`https://bioenergy-plant-decision-suite.streamlit.app/`](https://bioenergy-plant-decision-suite.streamlit.app/)
+- **Interactive Experience:** Launches in **English (`EN`)** with instant **`EN | TR`** switching in the top-right header bar and an expandable **`ⓘ Methodology`** popover detailing all literature parameters and December 2026 cost assumptions.
+
+### Module 1 - Feedstock Ration Optimizer
+![Module 1 - Feedstock Ration Optimizer](docs/images/01_feedstock_optimizer.png)
+*Module 1 (Feedstock Optimizer): ISA-101 single-screen decision dashboard showing ML-audited +19.2% daily gross margin uplift (54,450 TL/day), Biochemical Balance in the Safe Band (C/N 20.0, DM 14.0%, OLR 4.50), Baseline vs. Optimized Recipe comparison, and Financial Waterfall.*
+
+### Module 2 - Acidosis Early Warning (32h Lead Time)
+![Module 2 - Acidosis Early Warning](docs/images/02_early_warning_acidosis.png)
+*Module 2 (Early Warning & Telemetry - Acidosis Onset): Critical alert raised with a 32-hour early-warning lead time (first warning at hour 76, critical at hour 108), sensor status cards, and dual-axis pH vs. FOS/TAC telemetry.*
+
+### Module 2 - Isolated pH Sensor Drift Proof (Zero False Critical Alarms)
+![Module 2 - Isolated pH Sensor Drift Proof](docs/images/03_ph_drift_proof.png)
+*Module 2 (Cross-Sensor Acidosis vs. Drift Proof): Isolated pH probe calibration drift stays at Warning with zero false critical alarms, instructing "Do Not Halt Feeding" because FOS/TAC (0.276) and CH4% (56.50%) remain healthy.*
 
 ---
 
@@ -30,7 +51,7 @@ Rather than treating machine learning, mathematical optimization, and control-ro
   - Carbon-to-Nitrogen balance (`20 <= C/N <= 30`): $\sum (C_i - 20 N_i) x_i \ge 0$ and $\sum (C_i - 30 N_i) x_i \le 0$
   - In-tank Dry Matter ceiling (`DM% <= 14.0%` default): $\sum (\text{DM}_i - \text{DM}_{\max}) x_i \le 0$
   - Organic Loading Rate ceiling (`OLR <= 4.5 kg VS/(m³·day)`): $\frac{\sum (\text{VS}_{\text{wet},i} \cdot 1000 \cdot x_i)}{3000} \le \text{OLR}_{\max}$
-  - Total wet feed (`30–120 t/day`), feedstock min/max bounds, CHP electrical cap (`36,000 kWh/day`), and `food_waste` negative cost (gate-fee) support.
+  - Total wet feed (`30-120 t/day`), feedstock min/max bounds, CHP electrical cap (`36,000 kWh/day`), and `food_waste` negative cost (gate-fee) support.
 - **Verified Default Benchmark (`38.5 °C`, `5.80 TL/kWh`, `seed=42`):**
   - Baseline Ration (`100 t/day`): `3,647.7 Nm³ CH4/day` | `45,694.41 TL/day` ML-audited gross margin
   - Optimized Ration (`112.9 t/day`, `C/N = 20.00`, `DM = 14.00%`, `OLR = 4.50`): `3,951.7 Nm³ CH4/day` (`+8.33%`) | **`54,449.53 TL/day`** ML-audited gross margin (**`+19.16%`** uplift; LP gross margin `56,293.06 TL/day` reported transparently alongside ML).
@@ -45,7 +66,7 @@ Rather than treating machine learning, mathematical optimization, and control-ro
   - `normal_operation`: Healthy mesophilic band -> **`normal`** (`0` alarms).
 
 ### Module 3 - Product Management Package (`docs/`)
-- [docs/SPEC.md](docs/SPEC.md): Technical specification, linearized formulations, telemetry schema, and i18n contract.
+- [docs/SPEC.md](docs/SPEC.md): Technical specification, linearized formulations, telemetry schema, and `i18n` contract.
 - [docs/PRD.md](docs/PRD.md): Product vision, personas, ISA-101 design rationale, North Star KPI dictionary, and requirements (Turkish).
 - [docs/AGILE_ROADMAP.md](docs/AGILE_ROADMAP.md): 6 Gherkin (`Given / When / Then`) User Stories, 3-phase Agile roadmap, field risk register, and Mermaid architecture diagram (Turkish).
 
@@ -55,13 +76,13 @@ Rather than treating machine learning, mathematical optimization, and control-ro
 
 All optimizations execute in **Turkish Lira (TL / ₺)**. Approximate EUR (€) figures use the **December 2026 reference FX assumption (`1 EUR = 55.50 TL`)** strictly for international scale comparison.
 
-| Raw Code | Feedstock | DM (%) | VS/DM (%) | Wet VS (%) | Intrinsic C/N | BMP (Nm³/t VS) | Wet CH4 (Nm³/t) | Default Cost (TL/t) | Approx. Scale (€/t) | Default Bounds (t/day) |
-|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| `cow_manure` | Cattle Manure | 8.5% | 80.0% | 6.80% | 17.0 | 210 | 14.28 | 175 TL | ~3.15 € | 50 - 80 |
-| `corn_silage` | Corn Silage | 32.0% | 95.0% | 30.40% | 37.9 | 340 | 103.36 | 1,950 TL | ~35.14 € | 0 - 20 |
-| `food_waste` | Food & Market Waste | 20.0% | 90.0% | 18.00% | 18.0 | 450 | 81.00 | -75 TL *(gate fee)* | ~-1.35 € | 0 - 15 |
-| `poultry_manure` | Poultry Manure | 26.0% | 75.0% | 19.50% | 8.0 | 260 | 50.70 | 260 TL | ~4.68 € | 0 - 12 |
-| `agri_residue` | Agricultural Residue | 18.0% | 88.0% | 15.84% | 40.0 | 280 | 44.35 | 465 TL | ~8.38 € | 0 - 20 |
+| Raw Code         | Feedstock            | DM (%) | VS/DM (%) | Wet VS (%) | Intrinsic C/N | BMP (Nm³/t VS) | Wet CH4 (Nm³/t) | Default Cost (TL/t)    | Approx. Scale (€/t) | Default Bounds (t/day) |
+| ---------------- | -------------------- | -----: | --------: | ---------: | ------------: | -------------: | --------------: | ---------------------- | ------------------: | ---------------------: |
+| `cow_manure`     | Cattle Manure        |   8.5% |     80.0% |      6.80% |          17.0 |            210 |           14.28 | `175 TL`               | ~3.15 €             |                50 - 80 |
+| `corn_silage`    | Corn Silage          |  32.0% |     95.0% |     30.40% |          37.9 |            340 |          103.36 | `1,950 TL`             | ~35.14 €            |                 0 - 20 |
+| `food_waste`     | Food & Market Waste  |  20.0% |     90.0% |     18.00% |          18.0 |            450 |           81.00 | `-75 TL` *(gate fee)*  | ~-1.35 €            |                 0 - 15 |
+| `poultry_manure` | Poultry Manure       |  26.0% |     75.0% |     19.50% |           8.0 |            260 |           50.70 | `260 TL`               | ~4.68 €             |                 0 - 12 |
+| `agri_residue`   | Agricultural Residue |  18.0% |     88.0% |     15.84% |          40.0 |            280 |           44.35 | `465 TL`               | ~8.38 €             |                 0 - 20 |
 
 - **Energy & Tariff Assumptions:** $1\text{ Nm}^3\text{ CH}_4 \approx 9.97\text{ kWh}_{\text{th}}$, CHP electrical efficiency $\eta_{\text{el}} = 39.0\%$ ($3.8883\text{ kWh}_{\text{el}}/\text{Nm}^3$), default feed-in tariff `5.80 TL/kWh` (~`0.105 EUR/kWh`, adjustable `3.50 - 9.00 TL/kWh`) -> **`22.5521 TL/Nm³ CH4`** (~`0.406 EUR/Nm³`).
 - **Financial Scope Note:** Profit figures represent **gross feedstock margin** (`Electricity Revenue - Net Feedstock Cost`) prior to fixed plant O&M, staffing, digestate handling, and CAPEX depreciation. Both baseline and optimized rations are evaluated consistently via the ML Digital Twin.
@@ -104,12 +125,16 @@ streamlit run app.py
 bioenergy-plant-decision-suite/
 ├── .streamlit/
 │   └── config.toml                 # Industrial Petrol (#0E7490) ISA-101 light theme
-├── app.py                          # Root Streamlit entrypoint (@st.cache_data & @st.cache_resource)
-├── requirements.txt                # Streamlit Community Cloud compatible dependencies
+├── app.py                          # Root Streamlit entrypoint (@st.cache_data & lazy @st.cache_resource)
+├── requirements.txt                # Streamlit Community Cloud verified dependencies
 ├── README.md                       # Primary portfolio documentation (EN + TR summary)
 ├── README.tr.md                    # Full Turkish documentation
 ├── LICENSE                         # MIT License
 ├── docs/
+│   ├── images/
+│   │   ├── 01_feedstock_optimizer.png    # Module 1 ISA-101 dashboard screenshot
+│   │   ├── 02_early_warning_acidosis.png # Module 2 acidosis critical warning screenshot
+│   │   └── 03_ph_drift_proof.png         # Module 2 pH drift cross-sensor proof screenshot
 │   ├── SPEC.md                     # Technical specification & mathematical formulations
 │   ├── PRD.md                      # Product Requirements Document (TR)
 │   └── AGILE_ROADMAP.md            # Gherkin User Stories, 3-phase roadmap & Mermaid diagram (TR)
