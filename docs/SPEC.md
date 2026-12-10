@@ -1,10 +1,10 @@
-# BioEnergy Plant Decision Suite — Teknik Spesifikasyon ve Tasarım Dokümanı (`docs/SPEC.md`)
+# BioEnergy Plant Decision Suite - Teknik Spesifikasyon ve Tasarım Dokümanı (`docs/SPEC.md`)
 
 > **Proje Kimliği:** `BioEnergy Plant Decision Suite`  
 > **Alt Başlık (TR):** *Biyogaz Tesisi Rasyon Optimizasyonu ve Erken Uyarı Platformu*  
 > **Alt Başlık (EN):** *Biogas Feedstock Optimization & Digester Early Warning Platform*  
 > **Depo Adı:** `bioenergy-plant-decision-suite`  
-> **Durum:** Faz 0 — Tasarım ve Spesifikasyon (Uygulama Öncesi Kapı Dokümanı)
+> **Durum:** Faz 0 - Tasarım ve Spesifikasyon (Uygulama Öncesi Kapı Dokümanı)
 
 ---
 
@@ -40,7 +40,7 @@
 
 ## 2. Hammadde Havuzu (5 Kalem), Ekonomik Varsayımlar ve Baz Rasyon
 
-### 2.1 Tablo A — 5 Hammadde Literatür Parametreleri
+### 2.1 Tablo A - 5 Hammadde Literatür Parametreleri
 Tüm iş mantığında yalnızca İngilizce ham kodlar (`code`) kullanılır. Uluslararası okuyucular için yaklaşık Euro ölçeği **`1 EUR (€) = 55,50 TL (₺)`** (**Aralık 2026 referans ölçek varsayımı**) ile verilmiştir (bu kur yalnızca ölçek karşılaştırması içindir; tüm optimizasyon ve nakit akışı hesapları **TL (`₺`)** üzerinden yürütülür).
 
 | Ham Kod (`code`) | TR / EN Adı | KM (`ts_pct`) | OKM/KM (`vs_of_ts_pct`) | Yaş OKM (`vs_wet_pct`, kg/t) | Toplam C ($C_i$, kg/t yaş) | Toplam N ($N_i$, kg/t yaş) | İçsel $C/N$ | BMP ($\text{Nm}^3\text{ CH}_4/\text{t OKM}$) | Yaş $\text{CH}_4$ ($y_i^{\text{lit}}$, $\text{Nm}^3/\text{t yaş}$) | Varsayılan Maliyet (₺/t) | Yaklaşık Ölçek (€/t) | Varsayılan Min–Max Stok (t/gün) |
@@ -58,7 +58,7 @@ Tüm iş mantığında yalnızca İngilizce ham kodlar (`code`) kullanılır. Ul
 - `poultry_manure`: Ucuz ve enerji açısından verimli olmakla birlikte düşük $C/N$ oranı (`8,0`) nedeniyle kontrolsüz dozajda **amonyak ($\text{NH}_3$) inhibisyonu** riski doğurur.
 - `agri_residue`: Yüksek karbon ($C/N = 40,0$) yapısıyla $C/N$ dengesini yukarı çekerek tavuk gübresi ve gıda atığının azot yükünü dengeler.
 
-### 2.2 Tablo B — Enerji Dönüşümü, Tarife Varsayımları ve Baz Rasyon
+### 2.2 Tablo B - Enerji Dönüşümü, Tarife Varsayımları ve Baz Rasyon
 
 | Parametre | Sembol / Kod | Varsayılan Değer | Açıklama / Yaklaşık EUR Ölçeği |
 |---|---|---:|---|
@@ -83,7 +83,7 @@ Karşılaştırma referansı olarak kullanılan sabit günlük besleme reçetesi
 
 ---
 
-## 3. Modül 1 — Matematiksel Formülasyon (ML + PuLP Optimizatörü)
+## 3. Modül 1 - Matematiksel Formülasyon (ML + PuLP Optimizatörü)
 
 Modül 1, **"Predict-then-Optimize + Non-Linear Digital Twin Denetimi"** mimarisini uygular.
 
@@ -115,11 +115,11 @@ Modül 1, **"Predict-then-Optimize + Non-Linear Digital Twin Denetimi"** mimaris
   $$\max_{\mathbf{x}} Z = \sum_{i=1}^{5} \left( y_i^{\text{eff}}(T_{\text{target}}) \cdot E_{\text{CH4}} \cdot \eta_{\text{el}} \cdot P_{\text{el}} - c_i \right) x_i$$
   *(Not: `food_waste` için $c_i < 0$ olduğunda $-c_i x_i > 0$ olarak net gelire eklenir.)*
 - **Zorunlu Doğrusallaştırılmış Kısıtlar:**
-  1. **$C/N$ Alt Sınır Kısıtı ($C/N \ge 20$ — çapraz çarpım ile doğrusallaştırılmış):**
+  1. **$C/N$ Alt Sınır Kısıtı ($C/N \ge 20$ - çapraz çarpım ile doğrusallaştırılmış):**
      $$\sum_{i=1}^{5} (C_i - 20 \cdot N_i)\, x_i \ge 0$$
-  2. **$C/N$ Üst Sınır Kısıtı ($C/N \le 30$ — çapraz çarpım ile doğrusallaştırılmış):**
+  2. **$C/N$ Üst Sınır Kısıtı ($C/N \le 30$ - çapraz çarpım ile doğrusallaştırılmış):**
      $$\sum_{i=1}^{5} (C_i - 30 \cdot N_i)\, x_i \le 0$$
-  3. **Tank İçi Toplam KM% Kısıtı ($\text{KM} \le \text{KM}_{\max}$ — çapraz çarpım ile doğrusallaştırılmış):**
+  3. **Tank İçi Toplam KM% Kısıtı ($\text{KM} \le \text{KM}_{\max}$ - çapraz çarpım ile doğrusallaştırılmış):**
      $$\sum_{i=1}^{5} (\text{KM}_i - \text{KM}_{\max})\, x_i \le 0$$
      *(Burada $\text{KM}_i$ ve $\text{KM}_{\max}$ `0–1` ondalık kesir cinsindendir; ör. `%14,0 = 0,14`.)*
   4. **Organik Yükleme Hızı Kısıtı ($\text{OLR} \le \text{OLR}_{\max}$):**
@@ -153,7 +153,7 @@ Arayüz, bu ham kodları `i18n` üzerinden operatöre uygulanabilir gevşetme ö
 
 ---
 
-## 4. Modül 2 — Telemetri Veri Şeması, 4 Senaryo ve Hibrit Erken Uyarı Motoru
+## 4. Modül 2 - Telemetri Veri Şeması, 4 Senaryo ve Hibrit Erken Uyarı Motoru
 
 ### 4.1 Saatlik Telemetri Şeması (`src/data/telemetry_simulator.py`)
 Deterministik (`RANDOM_SEED = 42`) saatlik simülatör `168` saatlik (7 gün) veri üretir.
@@ -178,16 +178,16 @@ Deterministik (`RANDOM_SEED = 42`) saatlik simülatör `168` saatlik (7 gün) ve
 |---|---|---|---|
 | `normal_operation` | Normal Stabil Çalışma | $T \approx 38{,}5^\circ\text{C}$, $\text{pH} \approx 7{,}12$, $P \approx 28\text{ mbar}$, $\text{CH}_4 \approx 56{,}5\%$, $\text{FOS/TAC} \approx 0{,}28$ | Tüm değişkenler düşük Gaussian gürültü ile kararlı bantta kalır. |
 | `heater_failure` | Isıtıcı / Eşanjör Arızası | Stabil mezofilik rejim | $T$: $38{,}5 \to 33{,}2^\circ\text{C}$'ye soğur; ikincil biyolojik yavaşlamayla $\text{CH}_4$: $56{,}5 \to 51{,}5\%$, $\text{FOS/TAC}$: $0{,}28 \to 0{,}37$, pH hafif düşüş ($7{,}12 \to 6{,}92$). |
-| `acidosis_onset` | Aşırı Organik Yükleme — Asidoz | Stabil mezofilik rejim | **Öncü:** $\text{FOS/TAC}$ $0{,}28 \to 0{,}58$'e fırlar; ardından $\text{CH}_4\%$ $56{,}5 \to 46{,}5\%$'e düşer; tampon kapasitesi kırılınca **pH** $7{,}12 \to 6{,}45$'e çöker. $T \approx 38{,}5^\circ\text{C}$ sabit kalır. |
+| `acidosis_onset` | Aşırı Organik Yükleme - Asidoz | Stabil mezofilik rejim | **Öncü:** $\text{FOS/TAC}$ $0{,}28 \to 0{,}58$'e fırlar; ardından $\text{CH}_4\%$ $56{,}5 \to 46{,}5\%$'e düşer; tampon kapasitesi kırılınca **pH** $7{,}12 \to 6{,}45$'e çöker. $T \approx 38{,}5^\circ\text{C}$ sabit kalır. |
 | `ph_sensor_drift` | pH Sensör Sapması (Kalibrasyon Kayması) | Stabil mezofilik rejim | **Yalnızca `ph`** elektrokimyasal kayma nedeniyle $7{,}12 \to 6{,}40$ seviyesine iner. **`fos_tac` ($\approx 0{,}28$), `ch4_pct` ($\approx 56{,}5\%$) ve `temperature_c` ($\approx 38{,}5^\circ\text{C}$) tamamen stabil kalır.** |
 
 ### 4.3 Hibrit Erken Uyarı Motoru (`src/models/anomaly_detector.py`)
 
-#### Katman 1 — Çok Değişkenli ML Anomali Skoru (`IsolationForest`)
+#### Katman 1 - Çok Değişkenli ML Anomali Skoru (`IsolationForest`)
 - `StandardScaler` + `IsolationForest(n_estimators=150, contamination=0.02, random_state=42)` modeli, tek bir 168 saatlik normal seride aşırı öğrenmeyi (overfitting) önlemek amacıyla deterministik tohumlarla (`RANDOM_SEED = 42` türevleri) üretilen **10 farklı normal çalıştırma (`10 × 168 = 1.680 saat`)** üzerinde 9 öznitelikle (`temperature_c`, `ph`, `pressure_mbar`, `ch4_pct`, `fos_tac`, `ph_delta_6h`, `temp_slope_6h`, `fostac_rolling_12h`, `ch4_drop_rate_6h`) eğitilir.
 - Her saatlik kayıt için `anomaly_score` (`decision_function`) ve `is_ml_anomaly` (`predict == -1`) üretilir.
 
-#### Katman 2 — Çapraz Sensör Tutarlılığı ve Kök Neden Kuralları
+#### Katman 2 - Çapraz Sensör Tutarlılığı ve Kök Neden Kuralları
 Son değerlendirme penceresi (son 6 saat özeti ve anlık son nokta) üzerinden belirleyici kök neden ayrımı yapılır:
 
 1. **Asidoz (`acidosis_onset`) vs. pH Sensör Sapması (`ph_sensor_drift`) Ayrımı:**
@@ -222,19 +222,20 @@ Son değerlendirme penceresi (son 6 saat özeti ve anlık son nokta) üzerinden 
 ## 5. Uluslararasılaştırma (`i18n`), Determinizm ve Önbellekleme Mimarisi
 
 ### 5.1 `i18n` Tasarımı (`src/ui/i18n.py`)
-- **Varsayılan Dil:** `DEFAULT_LANGUAGE = "tr"`, desteklenen diller: `("tr", "en")`.
-- **Çeviri Fonksiyonu:** `t(key: str, lang: str = "tr", **kwargs) -> str`. Bilinmeyen dil kodunda güvenli olarak `"tr"`ye, eksik anahtarda okunabilir anahtar fallback'ine düşer.
+- **Varsayılan Dil:** `DEFAULT_LANGUAGE = "en"`, desteklenen diller: `("en", "tr")`.
+- **Çeviri Fonksiyonu:** `t(key: str, lang: str = "en", **kwargs) -> str`. Bilinmeyen dil kodunda güvenli olarak `"en"`ye, eksik anahtarda okunabilir anahtar fallback'ine düşer.
 - **Anahtar İsimlendirme Uzayları:**
   - `app.*` (alt başlık, şeffaflık notu, sentetik veri uyarısı)
-  - `nav.*` (kenar çubuğu, dil seçici, Modül 1 & Modül 2 sekmeleri)
+  - `nav.*` (üst navigasyon, `EN | TR` dil seçici, Modül 1 & Modül 2 kartları)
   - `feedstock.*` (`cow_manure`, `corn_silage`, `food_waste`, `poultry_manure`, `agri_residue` etiketleri)
   - `module1.*` (kaydırıcılar, KPI kartları, Baz vs. Optimize tablo ve grafik başlıkları)
-  - `module2.*` (senaryo seçici, sensör grafikleri, anomali zaman çizelgesi, eylem kartı başlıkları)
+  - `module2.*` (senaryo seçici, sensör kartları, anomali zaman çizelgesi, eylem kartı başlıkları)
+  - `tooltip.*` (tüm kutu, KPI, sensör ve kontroller için 3 parçalı basit tanım + hesaplama + referans aralığı ipuçları)
   - `scenario.*`, `risk.*`, `diagnosis.*`, `action.*`, `infeasible.*`, `methodology.*`
-- **Otomatik Doğrulama (`tests/test_i18n.py`):** `set(TRANSLATIONS["tr"].keys()) == set(TRANSLATIONS["en"].keys())` eşitliği ve tüm değerlerin boş olmayan metin (`str`) olduğu birim testleriyle garanti altına alınır.
+- **Otomatik Doğrulama (`tests/test_i18n.py`):** `set(TRANSLATIONS["en"].keys()) == set(TRANSLATIONS["tr"].keys())` eşitliği ve tüm değerlerin boş olmayan metin (`str`) olduğu birim testleriyle garanti altına alınır.
 
 ### 5.2 Streamlit Cloud ve Tekrarlanabilirlik Standartları
-- `app.py` kök dizinde konumlanır; sayfa başlığı sabit `BioEnergy Plant Decision Suite`, alt başlık seçili dile göre dinamik render edilir.
+- `app.py` kök dizinde konumlanır; sayfa başlığı sabit `BioEnergy Plant Decision Suite`, alt başlık seçili dile göre dinamik render edilir. Arayüz varsayılan olarak **İngilizce (`EN`)** açılır; üst sağdaki `EN | TR` geçişiyle tek tıkta Türkçe'ye geçilir.
 - Global `RANDOM_SEED = 42` (`src/data/constants.py`) tüm veri üreticileri ve scikit-learn tahminleyicileri tarafından paylaşılır.
 - `@st.cache_data` yalnızca deterministik veri setleri (`load_historical_data`, `load_telemetry_scenario`) için; `@st.cache_resource` eğitilmiş ML modelleri (`get_yield_predictor`, `get_anomaly_detector`) için zorunlu olarak kullanılır. Böylece slider değişimlerinde veya TR/EN geçişinde model yeniden eğitimi yapılmaz.
 
