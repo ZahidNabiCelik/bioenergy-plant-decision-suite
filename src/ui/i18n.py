@@ -38,9 +38,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "app.footer": (
             "BioEnergy Plant Decision Suite · Generic 1.5 MWe / 3,000 m³ Mesophilic Reference Plant · "
-            "Dec 2026 scale (1 EUR ≈ 55.50 TL) · Deterministic Seed = 42"
+            "Reference FX (1 EUR ≈ {rate:.2f} TL) · Deterministic Seed = 42"
         ),
         "nav.methodology_btn": "ⓘ Methodology",
+        "nav.currency_aria": "Display Currency",
         "nav.lang_aria": "Interface Language",
         "nav.plant_summary_title": "Reference Plant Profile (Generic 1.5 MWe / 3,000 m³ / Max 120 t/day)",
         "nav.mod1_title": "Feedstock Optimizer",
@@ -57,7 +58,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "module1.preset.high_silage_cost": "High Silage Cost",
         "module1.preset.food_waste_opportunity": "Food Waste Gate-Fee Opportunity",
         "module1.preset.cold_reactor_35c": "Cold Reactor 35°C",
-        "module1.pop_prices": "₺ Prices & Tariff",
+        "module1.pop_prices": "{sym} Prices & Tariff",
+        "module1.fx_rate_label": "EUR / TL Reference Rate",
+        "module1.fx_equiv_kwh": "≈ {eur}/kWh",
+        "module1.fx_equiv_ton": "≈ {eur}/t",
         "module1.pop_bounds": "⚖ Stock Limits",
         "module1.pop_reactor": "🌡 Reactor & Limits",
         "module1.btn_reset": "↺ Reset",
@@ -80,13 +84,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "module1.cost_slider_label": "{name} Cost (TL/t)",
         "module1.bound_slider_label": "{name} Stock Range (t/day)",
         # Module 1 - 4 KPI Cards
-        "module1.kpi_net_daily_title": "Net Daily Profit (TL)",
-        "module1.kpi_eur_day": "≈ €{eur:,.0f}/day",
+        "module1.kpi_net_daily_title": "Net Daily Profit ({curr})",
+        "module1.suffix_day": "/day",
+        "module1.suffix_year": "/yr",
         "module1.kpi_ml_methane": "Daily Methane - ML (Nm³)",
         "module1.kpi_methane_lp_note": "LP: {lp:,.0f} Nm³ ({delta:+.1f}%)",
-        "module1.kpi_ml_annual_profit": "Annual Gross Margin Projection (TL)",
-        "module1.kpi_eur_year": "≈ €{eur:,.0f}/yr",
-        "module1.kpi_annual_uplift": "▲ +{tl:,.0f} TL/yr",
+        "module1.kpi_ml_annual_profit": "Annual Gross Margin Projection ({curr})",
         "module1.kpi_chem_title": "Biochemical Balance",
         "module1.kpi_cn": "C/N",
         "module1.kpi_dm": "DM%",
@@ -109,13 +112,13 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "module1.col_base_tons": "Base (t/d)",
         "module1.col_opt_tons": "Opt. (t/d)",
         "module1.col_delta_tons": "Delta (t/d)",
-        "module1.col_unit_cost": "Unit (TL/t)",
-        "module1.col_daily_cost": "Opt. Cost (TL/d)",
+        "module1.col_unit_cost": "Unit ({curr}/t)",
+        "module1.col_daily_cost": "Opt. Cost ({curr}/d)",
         "module1.wf_base": "Baseline Margin",
         "module1.wf_elec_delta": "Electricity Uplift",
         "module1.wf_cost_delta": "Feedstock Delta",
         "module1.wf_opt": "Optimized Margin",
-        "module1.wf_yaxis": "Daily Gross Margin (TL/day)",
+        "module1.wf_yaxis": "Daily Gross Margin ({curr}/day)",
         "module1.con_cn": "C/N Ratio (Safe Band: 20 – 30)",
         "module1.con_dm": "In-Tank Dry Matter (DM% ≤ {limit:.1f}%)",
         "module1.con_olr": "Organic Loading Rate (OLR ≤ {limit:.1f})",
@@ -129,8 +132,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "module1.row_ml_methane": "ML Digital Twin Methane (Nm³/day)",
         "module1.row_lp_ml_gap": "LP vs. ML Gap (%)",
         "module1.row_elec_kwh": "Electricity Output - ML (kWh/day)",
-        "module1.row_ml_profit": "Gross Margin - ML-Audited (TL/day)",
-        "module1.row_lp_profit": "Gross Margin - LP Linear (TL/day)",
+        "module1.row_ml_profit": "Gross Margin - ML-Audited ({curr}/day)",
+        "module1.row_lp_profit": "Gross Margin - LP Linear ({curr}/day)",
         "module1.audit_gap_label": "LP vs. ML Gap",
         "module1.audit_alpha_label": "Temp Factor α(T)",
         "module1.audit_footer": "ML Holdout R² = {r2:.4f} · MAE = {mae:.1f} Nm³/day",
@@ -167,7 +170,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "methodology.fx_note": (
             "Currency & Scale Note: All optimizations execute in **Turkish Lira (TL / ₺)**. Approximate EUR (€) "
-            "values use the **December 2026 reference FX assumption (`1 EUR = 55.50 TL`)** for scale comparison."
+            "values convert via the **active reference FX rate (`1 EUR = {rate:.2f} TL`)** for scale comparison."
         ),
         "methodology.table_title": "5-Feedstock Literature & Unit Cost Assumptions",
         "methodology.col_code": "Raw Code",
@@ -182,9 +185,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "methodology.col_cost_eur": "Scale (€/t)",
         "methodology.alt_table": "Literature biochemical parameters and December 2026 unit costs for five feedstocks",
         "methodology.energy_summary": (
-            "**Energy Assumptions:** $1\\text{ Nm}^3\\text{ CH}_4 \\approx 9.97\\text{ kWh}_{\\text{th}}$, "
-            "CHP efficiency $\\eta_{\\text{el}} = 39.0\\%$ ($3.8883\\text{ kWh}_{\\text{el}}/\\text{Nm}^3$), "
-            "default tariff $5.80\\text{ TL/kWh}$ (~$0.105\\text{ €/kWh}$) $\\rightarrow$ **$22.5521\\text{ TL/Nm}^3\\text{ CH}_4$**."
+            "**Energy Assumptions:** $1\\text{{ Nm}}^3\\text{{ CH}}_4 \\approx 9.97\\text{{ kWh}}_{{\\text{{th}}}}$, "
+            "CHP efficiency $\\eta_{{\\text{{el}}}} = 39.0\\%$ ($3.8883\\text{{ kWh}}_{{\\text{{el}}}}/\\text{{Nm}}^3$), "
+            "default tariff 5.80 TL/kWh (~{eur_kwh:.3f} €/kWh) $\\rightarrow$ **22.5521 TL/Nm³ CH₄**."
         ),
         "methodology.math_summary": (
             "**Linearized Constraints:** "
@@ -298,6 +301,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Built from literature feedstock properties and the Dec 2026 scale (1 EUR = 55.50 TL). "
             "Use it to verify how every financial and biological number is derived."
         ),
+        "tooltip.nav_currency": (
+            "Switches all displayed financial KPIs, charts, and tables between Turkish Lira and Euro. "
+            "Keeps the LP and ML optimization strictly in TL while converting display outputs via the active EUR/TL rate. "
+            "Default is ₺ (TL); switch to € (EUR) at any time."
+        ),
         "tooltip.nav_language": (
             "Switches the entire dashboard between English and Turkish without retraining models. "
             "Reads translated labels from a central dictionary while keeping cached ML objects active. "
@@ -309,9 +317,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Default is Standard Operation at 38.5 °C."
         ),
         "tooltip.m1_pop_prices": (
-            "Lets you adjust feedstock purchase prices and electricity sales tariff. "
+            "Lets you adjust feedstock purchase prices, electricity sales tariff, and the EUR/TL reference rate. "
             "Optimizer maximizes electricity revenue minus net feedstock cost in TL/day. "
             "Negative food-waste cost (-75 TL/t default) models a paid tipping/gate fee."
+        ),
+        "tooltip.m1_fx_rate": (
+            "Exchange rate used to convert TL-denominated financials into EUR across the UI. "
+            "Divides every TL figure by this EUR/TL rate for cards, tables, waterfall, and methodology. "
+            "Default is 55.50 TL/EUR (Dec 2026 scale); adjustable from 20.00 to 150.00."
         ),
         "tooltip.m1_pop_bounds": (
             "Sets minimum and maximum daily delivery limits for each of the 5 feedstocks. "
@@ -370,7 +383,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "tooltip.m1_kpi_daily_profit": (
             "Daily cash surplus left from electricity sales after paying net feedstock costs. "
-            "Computed as ML-audited electricity revenue minus net feedstock cost (before fixed O&M). "
+            "Computed as ML-audited electricity revenue minus net feedstock cost and converted via the active currency toggle. "
             "Positive ▲ uplift % shows direct improvement over the 100 t/day baseline ration."
         ),
         "tooltip.m1_kpi_methane": (
@@ -380,8 +393,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "tooltip.m1_kpi_annual_profit": (
             "Projected yearly gross feedstock margin if the daily recipe holds steady all year. "
-            "Calculated by multiplying the ML-audited daily gross margin by 365 days. "
-            "Excludes fixed plant O&M, staffing, and depreciation; EUR figure uses 55.50 TL/EUR."
+            "Calculated by multiplying the ML-audited daily gross margin by 365 days in the selected display currency. "
+            "Excludes fixed plant O&M, staffing, and depreciation; reciprocal currency uses the active EUR/TL rate."
         ),
         "tooltip.m1_kpi_biochem": (
             "Summary of the three core chemical balance indicators for reactor health. "
@@ -470,9 +483,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "app.footer": (
             "BioEnergy Plant Decision Suite · Jenerik 1,5 MWe / 3.000 m³ Mezofilik Referans Tesis · "
-            "Aralık 2026 ölçeği (1 EUR ≈ 55,50 TL) · Deterministik Seed = 42"
+            "Referans Kur (1 EUR ≈ {rate:.2f} TL) · Deterministik Seed = 42"
         ),
         "nav.methodology_btn": "ⓘ Metodoloji",
+        "nav.currency_aria": "Gösterim Para Birimi",
         "nav.lang_aria": "Arayüz Dili",
         "nav.plant_summary_title": "Referans Tesis Profili (Jenerik 1,5 MWe / 3.000 m³ / Maks. 120 t/gün)",
         "nav.mod1_title": "Rasyon Optimizatörü",
@@ -489,7 +503,10 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "module1.preset.high_silage_cost": "Yüksek Silaj Maliyeti",
         "module1.preset.food_waste_opportunity": "Gıda Atığı Kabul Fırsatı",
         "module1.preset.cold_reactor_35c": "Soğuk Reaktör 35°C",
-        "module1.pop_prices": "₺ Fiyat & Tarife",
+        "module1.pop_prices": "{sym} Fiyat & Tarife",
+        "module1.fx_rate_label": "EUR / TL Referans Kuru",
+        "module1.fx_equiv_kwh": "≈ {eur}/kWh",
+        "module1.fx_equiv_ton": "≈ {eur}/t",
         "module1.pop_bounds": "⚖ Stok Limitleri",
         "module1.pop_reactor": "🌡 Reaktör & Kısıtlar",
         "module1.btn_reset": "↺ Sıfırla",
@@ -512,13 +529,12 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "module1.cost_slider_label": "{name} Maliyeti (₺/t)",
         "module1.bound_slider_label": "{name} Stok Aralığı (t/gün)",
         # Module 1 - 4 KPI Cards
-        "module1.kpi_net_daily_title": "Net Günlük Kâr (₺)",
-        "module1.kpi_eur_day": "≈ €{eur:,.0f}/gün",
+        "module1.kpi_net_daily_title": "Net Günlük Kâr ({curr})",
+        "module1.suffix_day": "/gün",
+        "module1.suffix_year": "/yıl",
         "module1.kpi_ml_methane": "Günlük Metan - ML (Nm³)",
         "module1.kpi_methane_lp_note": "LP: {lp:,.0f} Nm³ ({delta:+.1f}%)",
-        "module1.kpi_ml_annual_profit": "Yıllık Brüt Marj Projeksiyonu (₺)",
-        "module1.kpi_eur_year": "≈ €{eur:,.0f}/yıl",
-        "module1.kpi_annual_uplift": "▲ +{tl:,.0f} ₺/yıl",
+        "module1.kpi_ml_annual_profit": "Yıllık Brüt Marj Projeksiyonu ({curr})",
         "module1.kpi_chem_title": "Biyokimyasal Denge",
         "module1.kpi_cn": "C/N",
         "module1.kpi_dm": "KM%",
@@ -541,13 +557,13 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "module1.col_base_tons": "Baz (t/g)",
         "module1.col_opt_tons": "Optimize (t/g)",
         "module1.col_delta_tons": "Fark (t/g)",
-        "module1.col_unit_cost": "Birim (₺/t)",
-        "module1.col_daily_cost": "Opt. Tutar (₺/g)",
+        "module1.col_unit_cost": "Birim ({curr}/t)",
+        "module1.col_daily_cost": "Opt. Tutar ({curr}/g)",
         "module1.wf_base": "Baz Marj",
         "module1.wf_elec_delta": "Ek Elektrik Geliri",
         "module1.wf_cost_delta": "Hammadde Farkı",
         "module1.wf_opt": "Optimize Marj",
-        "module1.wf_yaxis": "Günlük Brüt Marj (₺/gün)",
+        "module1.wf_yaxis": "Günlük Brüt Marj ({curr}/gün)",
         "module1.con_cn": "C/N Oranı (Güvenli Bölge: 20 – 30)",
         "module1.con_dm": "Tank Kuru Madde (KM% ≤ %{limit:.1f})",
         "module1.con_olr": "Organik Yükleme Hızı (OLR ≤ {limit:.1f})",
@@ -561,8 +577,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "module1.row_ml_methane": "ML Dijital İkiz Metan (Nm³/gün)",
         "module1.row_lp_ml_gap": "LP vs. ML Sapması (%)",
         "module1.row_elec_kwh": "Elektrik Üretimi - ML (kWh/gün)",
-        "module1.row_ml_profit": "Brüt Marj - ML Bazlı (₺/gün)",
-        "module1.row_lp_profit": "Brüt Marj - LP Doğrusal (₺/gün)",
+        "module1.row_ml_profit": "Brüt Marj - ML Bazlı ({curr}/gün)",
+        "module1.row_lp_profit": "Brüt Marj - LP Doğrusal ({curr}/gün)",
         "module1.audit_gap_label": "LP vs. ML Sapması",
         "module1.audit_alpha_label": "Sıcaklık Katsayısı α(T)",
         "module1.audit_footer": "ML Holdout R² = {r2:.4f} · MAE = {mae:.1f} Nm³/gün",
@@ -599,7 +615,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "methodology.fx_note": (
             "Para Birimi ve Ölçek Notu: Tüm hesaplamalar **TL (₺)** üzerinden yürütülür. Yaklaşık EUR (€) "
-            "değerleri **Aralık 2026 referans kur varsayımı (`1 EUR = 55,50 TL`)** ile ölçek karşılaştırması içindir."
+            "değerleri **aktif referans kur (`1 EUR = {rate:.2f} TL`)** üzerinden ölçek karşılaştırması içindir."
         ),
         "methodology.table_title": "5 Hammadde Literatür ve Birim Maliyet Tablosu",
         "methodology.col_code": "Ham Kod",
@@ -614,9 +630,9 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         "methodology.col_cost_eur": "Ölçek (€/t)",
         "methodology.alt_table": "Beş biyokütle hammaddesi için literatür parametreleri ve Aralık 2026 birim maliyet tablosu",
         "methodology.energy_summary": (
-            "**Enerji Varsayımları:** $1\\text{ Nm}^3\\text{ CH}_4 \\approx 9{,}97\\text{ kWh}_{\\text{th}}$, "
-            "CHP verimi $\\eta_{\\text{el}} = \\%39{,}0$ ($3{,}8883\\text{ kWh}_{\\text{el}}/\\text{Nm}^3$), "
-            "varsayılan tarife $5{,}80\\text{ ₺/kWh}$ (~$0{,}105\\text{ €/kWh}$) $\\rightarrow$ **$22{,}5521\\text{ ₺/Nm}^3\\text{ CH}_4$**."
+            "**Enerji Varsayımları:** $1\\text{{ Nm}}^3\\text{{ CH}}_4 \\approx 9{{,}}97\\text{{ kWh}}_{{\\text{{th}}}}$, "
+            "CHP verimi $\\eta_{{\\text{{el}}}} = \\%39{{,}}0$ ($3{{,}}8883\\text{{ kWh}}_{{\\text{{el}}}}/\\text{{Nm}}^3$), "
+            "varsayılan tarife 5,80 ₺/kWh (~{eur_kwh:.3f} €/kWh) $\\rightarrow$ **22,5521 ₺/Nm³ CH₄**."
         ),
         "methodology.math_summary": (
             "**Doğrusallaştırılmış Kısıtlar:** "
@@ -730,6 +746,11 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Literatür hammadde parametreleri ile Aralık 2026 referans kurunu (1 EUR = 55,50 TL) esas alır. "
             "Tüm finansal ve biyolojik hesapların kaynağını şeffafça doğrulamak için kullanın."
         ),
+        "tooltip.nav_currency": (
+            "Ekrandaki tüm finansal KPI, grafik ve tabloları Türk Lirası ile Euro arasında anında dönüştürür. "
+            "LP ve ML hesaplamalarını TL bazında koruyarak sunum çıktılarını aktif EUR/TL kuruyla böler. "
+            "Varsayılan değer ₺ (TL)'dir; istediğiniz anda € (EUR) seçebilirsiniz."
+        ),
         "tooltip.nav_language": (
             "Modelleri yeniden eğitmeden tüm arayüzü İngilizce ve Türkçe arasında anında değiştirir. "
             "Önbellekteki ML nesnelerini koruyarak etiketleri merkezi sözlükten günceller. "
@@ -741,9 +762,14 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
             "Varsayılan değer 38,5 °C'de Standart İşletme senaryosudur."
         ),
         "tooltip.m1_pop_prices": (
-            "Beş hammaddenin alış maliyetini ve elektrik satış tarifesini ayarlamanızı sağlar. "
+            "Beş hammaddenin alış maliyetini, elektrik satış tarifesini ve EUR/TL referans kurunu ayarlamanızı sağlar. "
             "Optimizatör günlük elektrik geliri eksi net hammadde maliyetini (₺/gün) maksimize eder. "
             "Gıda atığında negatif değer (-75 ₺/t) tesisin kabul ücreti tahsil etmesini modeller."
+        ),
+        "tooltip.m1_fx_rate": (
+            "TL bazlı finansal çıktıları arayüz genelinde Euro'ya çevirmek için kullanılan referans kurdur. "
+            "KPI kartları, tablolar, şelale grafiği ve metodoloji tablosundaki TL tutarlarını bu kura böler. "
+            "Varsayılan 55,50 TL/EUR (Aralık 2026 ölçeği); 20,00 ile 150,00 arasında ayarlanabilir."
         ),
         "tooltip.m1_pop_bounds": (
             "Her hammadde için günlük en az ve en fazla besleme sınırlarını belirler. "
@@ -802,7 +828,7 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "tooltip.m1_kpi_daily_profit": (
             "Elektrik satış gelirinden net hammadde maliyeti düşüldükten sonra kalan günlük nakit fazlasıdır. "
-            "ML Dijital İkiz elektrik geliri eksi net hammadde maliyetiyle (sabit O&M hariç) hesaplanır. "
+            "ML Dijital İkiz elektrik geliri eksi net hammadde maliyetiyle hesaplanır ve seçili para birimine çevrilir. "
             "Pozitif ▲ artış yüzdesi 100 t/gün baz rasyona kıyasla net iyileşmeyi gösterir."
         ),
         "tooltip.m1_kpi_methane": (
@@ -812,8 +838,8 @@ TRANSLATIONS: dict[str, dict[str, str]] = {
         ),
         "tooltip.m1_kpi_annual_profit": (
             "Mevcut günlük optimum reçetenin yıl boyu korunması halinde oluşan yıllık brüt marj projeksiyonudur. "
-            "ML denetimli günlük brüt hammadde kâr marjının 365 günle çarpılmasıyla hesaplanır. "
-            "Sabit O&M, işçilik ve amortismanı içermez; Euro karşılığı 55,50 TL/EUR kuruyla verilir."
+            "ML denetimli günlük brüt marjın 365 günle çarpılıp aktif para birimine çevrilmesiyle hesaplanır. "
+            "Sabit O&M, işçilik ve amortismanı içermez; alt rozet aktif EUR/TL kuruyla karşıt tutarı verir."
         ),
         "tooltip.m1_kpi_biochem": (
             "Reaktör kararlılığını belirleyen üç temel biyokimyasal denge göstergesinin özetidir. "

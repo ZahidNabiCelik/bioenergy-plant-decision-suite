@@ -12,7 +12,6 @@ from src.data.constants import (
     FEEDSTOCK_ORDER,
     FEEDSTOCKS,
     PLANT_CONFIG,
-    REFERENCE_EUR_TO_TL,
 )
 from src.models.optimizer import (
     OptimizationInputs,
@@ -20,6 +19,18 @@ from src.models.optimizer import (
     optimize_ration,
 )
 from src.models.yield_predictor import MethaneYieldPredictor
+from src.ui.currency import (
+    DEFAULT_CURRENCY,
+    DEFAULT_FX_RATE,
+    FX_RATE_STEP,
+    MAX_FX_RATE,
+    MIN_FX_RATE,
+    convert_from_tl,
+    currency_label,
+    currency_symbol,
+    format_money,
+    format_secondary_pill,
+)
 from src.ui.i18n import MODULE1_PRESET_CODES, t
 from src.ui.styles import (
     ACCENT_PETROL,
@@ -119,6 +130,8 @@ def _ensure_m1_state() -> None:
         st.session_state["m1_cfg"] = _default_m1_cfg()
     if "m1_form_ver" not in st.session_state:
         st.session_state["m1_form_ver"] = 0
+    if "eur_tl_rate" not in st.session_state:
+        st.session_state["eur_tl_rate"] = float(DEFAULT_FX_RATE)
     cfg = st.session_state["m1_cfg"]
     st.session_state["m1_preset"] = str(cfg["preset"])
     st.session_state["m1_left_view"] = str(cfg["left_view"])
@@ -139,6 +152,7 @@ def _on_view_mode_change(widget_key: str) -> None:
 def _on_reset_click() -> None:
     default_preset = MODULE1_PRESET_CODES[0]
     st.session_state["m1_preset"] = default_preset
+    st.session_state["eur_tl_rate"] = float(DEFAULT_FX_RATE)
     for preset_widget_key in ("m1_preset_select_en", "m1_preset_select_tr"):
         if preset_widget_key in st.session_state:
             st.session_state[preset_widget_key] = default_preset
@@ -198,14 +212,27 @@ def _build_horizontal_ration_chart(
 def _build_financial_waterfall(
     lang: str,
     result: OptimizationResult,
+    display_currency: str,
+    fx_rate: float,
 ) -> go.Figure:
     """Create Plotly waterfall bridging baseline gross margin to optimized margin."""
     assert result.optimized is not None
     base = result.baseline
     opt = result.optimized
 
-    elec_delta = opt.electricity_revenue_tl_day - base.electricity_revenue_tl_day
-    cost_margin_delta = -(opt.feedstock_cost_tl_day - base.feedstock_cost_tl_day)
+    base_val = convert_from_tl(base.net_daily_profit_tl, display_currency, fx_rate)
+    elec_delta = convert_from_tl(
+        opt.electricity_revenue_tl_day - base.electricity_revenue_tl_day,
+        display_currency,
+        fx_rate,
+    )
+    cost_margin_delta = convert_from_tl(
+        -(opt.feedstock_cost_tl_day - base.feedstock_cost_tl_day),
+        display_currency,
+        fx_rate,
+    )
+    opt_val = convert_from_tl(opt.net_daily_profit_tl, display_currency, fx_rate)
+    curr_code = currency_label(display_currency, lang)
 
     fig = go.Figure(
         go.Waterfall(
@@ -217,17 +244,12 @@ def _build_financial_waterfall(
                 t("module1.wf_cost_delta", lang),
                 t("module1.wf_opt", lang),
             ],
-            y=[
-                base.net_daily_profit_tl,
-                elec_delta,
-                cost_margin_delta,
-                opt.net_daily_profit_tl,
-            ],
+            y=[base_val, elec_delta, cost_margin_delta, opt_val],
             text=[
-                f"{base.net_daily_profit_tl:,.0f}",
+                f"{base_val:,.0f}",
                 f"{elec_delta:+,.0f}",
                 f"{cost_margin_delta:+,.0f}",
-                f"{opt.net_daily_profit_tl:,.0f}",
+                f"{opt_val:,.0f}",
             ],
             textposition="outside",
             connector={"line": {"color": "#CBD5E1", "width": 1.2}},
@@ -238,7 +260,7 @@ def _build_financial_waterfall(
     )
     apply_isa101_layout(fig, height=325, show_legend=False, margin=dict(l=28, r=24, t=28, b=36))
     fig.update_yaxes(
-        title_text=t("module1.wf_yaxis", lang),
+        title_text=t("module1.wf_yaxis", lang, curr=curr_code),
         automargin=True,
         title_standoff=16,
         tickformat=",.0f",
@@ -251,6 +273,8 @@ def _render_kpi_cards(
     result: OptimizationResult,
     max_dm_pct_ui: float,
     max_olr: float,
+    display_currency: str,
+    fx_rate: float,
 ) -> None:
     """Render 4 low-profile ISA-101 KPI cards with edge-safe 3-part tooltips."""
     assert result.optimized is not None
@@ -267,8 +291,32 @@ def _render_kpi_cards(
     ch4_pill_cls = "hmi-pill--ok" if ch4_delta >= 0 else "hmi-pill--warn"
     ch4_arrow = "▲" if ch4_delta >= 0 else "▼"
 
-    eur_day = opt.net_daily_profit_tl / REFERENCE_EUR_TO_TL
-    eur_year = opt.net_annual_profit_tl / REFERENCE_EUR_TO_TL
+    curr_code = currency_label(display_currency, lang)
+    day_suffix = t("module1.suffix_day", lang)
+    year_suffix = t("module1.suffix_year", lang)
+    daily_main = format_money(opt.net_daily_profit_tl, display_currency, fx_rate, decimals=0)
+    daily_sec = format_secondary_pill(
+        opt.net_daily_profit_tl,
+        display_currency,
+        fx_rate,
+        suffix=day_suffix,
+        decimals=0,
+    )
+    annual_main = format_money(opt.net_annual_profit_tl, display_currency, fx_rate, decimals=0)
+    annual_uplift = format_money(
+        uplift_year,
+        display_currency,
+        fx_rate,
+        decimals=0,
+        signed=True,
+    )
+    annual_sec = format_secondary_pill(
+        opt.net_annual_profit_tl,
+        display_currency,
+        fx_rate,
+        suffix=year_suffix,
+        decimals=0,
+    )
 
     c1, c2, c3, c4 = st.columns(4, gap="small")
 
@@ -278,13 +326,13 @@ def _render_kpi_cards(
             f"""
             <div class="hmi-kpi">
                 <div class="hmi-kpi-header">
-                    <span class="hmi-kpi-label">{escape(t("module1.kpi_net_daily_title", lang))}</span>
+                    <span class="hmi-kpi-label">{escape(t("module1.kpi_net_daily_title", lang, curr=curr_code))}</span>
                     {tip_1}
                 </div>
-                <div class="hmi-kpi-value">{opt.net_daily_profit_tl:,.0f} ₺</div>
+                <div class="hmi-kpi-value">{escape(daily_main)}</div>
                 <div class="hmi-kpi-sub">
                     <span class="hmi-pill {profit_pill_cls}">{profit_arrow} {uplift_pct:+.1f}%</span>
-                    <span class="hmi-pill hmi-pill--neutral">{escape(t("module1.kpi_eur_day", lang, eur=eur_day))}</span>
+                    <span class="hmi-pill hmi-pill--neutral">{escape(daily_sec)}</span>
                 </div>
             </div>
             """
@@ -314,13 +362,13 @@ def _render_kpi_cards(
             f"""
             <div class="hmi-kpi">
                 <div class="hmi-kpi-header">
-                    <span class="hmi-kpi-label">{escape(t("module1.kpi_ml_annual_profit", lang))}</span>
+                    <span class="hmi-kpi-label">{escape(t("module1.kpi_ml_annual_profit", lang, curr=curr_code))}</span>
                     {tip_3}
                 </div>
-                <div class="hmi-kpi-value">{opt.net_annual_profit_tl:,.0f} ₺</div>
+                <div class="hmi-kpi-value">{escape(annual_main)}</div>
                 <div class="hmi-kpi-sub">
-                    <span class="hmi-pill {profit_pill_cls}">{escape(t("module1.kpi_annual_uplift", lang, tl=uplift_year))}</span>
-                    <span class="hmi-pill hmi-pill--neutral">{escape(t("module1.kpi_eur_year", lang, eur=eur_year))}</span>
+                    <span class="hmi-pill {profit_pill_cls}">{profit_arrow} {escape(annual_uplift)}{escape(year_suffix)}</span>
+                    <span class="hmi-pill hmi-pill--neutral">{escape(annual_sec)}</span>
                 </div>
             </div>
             """
@@ -431,9 +479,16 @@ def _render_constraint_bars(
     st.html(html)
 
 
-def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
+def render_module1(
+    lang: str,
+    predictor: MethaneYieldPredictor,
+    display_currency: str = DEFAULT_CURRENCY,
+    fx_rate: float = DEFAULT_FX_RATE,
+) -> None:
     """Render ISA-101 single-screen feedstock optimization dashboard."""
     _ensure_m1_state()
+    curr_code = currency_label(display_currency, lang)
+    curr_sym = currency_symbol(display_currency)
 
     # 1. Single-row Top Command Strip
     with st.container(border=True):
@@ -462,11 +517,21 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
 
         with c_p1:
             with st.popover(
-                t("module1.pop_prices", lang),
+                t("module1.pop_prices", lang, sym=curr_sym),
                 width="stretch",
                 help=t("tooltip.m1_pop_prices", lang),
             ):
                 with st.form(key=f"m1_prices_form_{ver}", border=False):
+                    fx_in = st.number_input(
+                        t("module1.fx_rate_label", lang),
+                        min_value=MIN_FX_RATE,
+                        max_value=MAX_FX_RATE,
+                        value=float(fx_rate),
+                        step=FX_RATE_STEP,
+                        format="%.2f",
+                        key=f"m1_f_fx_{ver}",
+                        help=t("tooltip.m1_fx_rate", lang),
+                    )
                     st.markdown(f"**{t('module1.controls_prices', lang)}**")
                     elec_in = st.slider(
                         t("module1.slider_elec_price", lang),
@@ -476,6 +541,13 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
                         step=0.10,
                         key=f"m1_f_elec_{ver}",
                         help=t("tooltip.m1_slider_elec", lang),
+                    )
+                    st.caption(
+                        t(
+                            "module1.fx_equiv_kwh",
+                            lang,
+                            eur=format_money(elec_in, "EUR", float(fx_in), decimals=3),
+                        )
                     )
                     cost_inputs: dict[str, float] = {}
                     for code in FEEDSTOCK_ORDER:
@@ -491,6 +563,18 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
                                 help=t("tooltip.m1_slider_cost", lang),
                             )
                         )
+                        st.caption(
+                            t(
+                                "module1.fx_equiv_ton",
+                                lang,
+                                eur=format_money(
+                                    cost_inputs[code],
+                                    "EUR",
+                                    float(fx_in),
+                                    decimals=2,
+                                ),
+                            )
+                        )
                     st.caption(t("module1.gate_fee_hint", lang))
                     if st.form_submit_button(
                         t("module1.btn_apply", lang),
@@ -498,6 +582,7 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
                         width="stretch",
                         help=t("tooltip.m1_btn_apply", lang),
                     ):
+                        st.session_state["eur_tl_rate"] = float(fx_in)
                         cfg["elec"] = float(elec_in)
                         cfg["costs"] = cost_inputs
                         st.rerun()
@@ -642,7 +727,7 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
         return
 
     # 2. Top Row: 4 Low-Profile KPI Cards
-    _render_kpi_cards(lang, result, max_dm_pct_ui, max_olr)
+    _render_kpi_cards(lang, result, max_dm_pct_ui, max_olr, display_currency, fx_rate)
 
     # 3. Bottom Row: 2 Equal Side-by-Side Focus Cards
     base = result.baseline
@@ -686,19 +771,21 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
                     alt=t("module1.alt_ration_chart", lang),
                 )
             else:
+                unit_dec = 2 if display_currency == "EUR" else 0
                 recipe_rows = []
                 for code in FEEDSTOCK_ORDER:
                     b_val = base.ration[code]
                     o_val = opt.ration[code]
-                    unit_c = costs_tl[code]
+                    unit_c = convert_from_tl(costs_tl[code], display_currency, fx_rate)
+                    daily_c = convert_from_tl(o_val * costs_tl[code], display_currency, fx_rate)
                     recipe_rows.append(
                         {
                             t("module1.col_feedstock", lang): t(f"feedstock.{code}", lang),
                             t("module1.col_base_tons", lang): round(b_val, 2),
                             t("module1.col_opt_tons", lang): round(o_val, 2),
                             t("module1.col_delta_tons", lang): f"{o_val - b_val:+.2f}",
-                            t("module1.col_unit_cost", lang): f"{unit_c:,.0f}",
-                            t("module1.col_daily_cost", lang): f"{o_val * unit_c:,.0f}",
+                            t("module1.col_unit_cost", lang, curr=curr_code): f"{unit_c:,.{unit_dec}f}",
+                            t("module1.col_daily_cost", lang, curr=curr_code): f"{daily_c:,.0f}",
                         }
                     )
                 st.dataframe(
@@ -728,7 +815,7 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
 
             with sub_wf:
                 st.plotly_chart(
-                    _build_financial_waterfall(lang, result),
+                    _build_financial_waterfall(lang, result, display_currency, fx_rate),
                     width="stretch",
                     theme=None,
                     config=PLOTLY_CONFIG,
@@ -739,6 +826,10 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
                 _render_constraint_bars(lang, result, max_dm_pct_ui, max_olr)
 
             with sub_audit:
+                base_ml_prof = convert_from_tl(base.net_daily_profit_tl, display_currency, fx_rate)
+                opt_ml_prof = convert_from_tl(opt.net_daily_profit_tl, display_currency, fx_rate)
+                base_lp_prof = convert_from_tl(base.lp_net_daily_profit_tl, display_currency, fx_rate)
+                opt_lp_prof = convert_from_tl(opt.lp_net_daily_profit_tl, display_currency, fx_rate)
                 audit_rows = [
                     {
                         t("module1.table_col_metric", lang): t("module1.row_lp_methane", lang),
@@ -765,16 +856,16 @@ def render_module1(lang: str, predictor: MethaneYieldPredictor) -> None:
                         t("module1.table_col_delta", lang): f"{opt.electricity_kwh_day - base.electricity_kwh_day:+,.0f}",
                     },
                     {
-                        t("module1.table_col_metric", lang): t("module1.row_ml_profit", lang),
-                        t("module1.table_col_baseline", lang): f"{base.net_daily_profit_tl:,.0f}",
-                        t("module1.table_col_optimized", lang): f"{opt.net_daily_profit_tl:,.0f}",
-                        t("module1.table_col_delta", lang): f"{opt.net_daily_profit_tl - base.net_daily_profit_tl:+,.0f}",
+                        t("module1.table_col_metric", lang): t("module1.row_ml_profit", lang, curr=curr_code),
+                        t("module1.table_col_baseline", lang): f"{base_ml_prof:,.0f}",
+                        t("module1.table_col_optimized", lang): f"{opt_ml_prof:,.0f}",
+                        t("module1.table_col_delta", lang): f"{opt_ml_prof - base_ml_prof:+,.0f}",
                     },
                     {
-                        t("module1.table_col_metric", lang): t("module1.row_lp_profit", lang),
-                        t("module1.table_col_baseline", lang): f"{base.lp_net_daily_profit_tl:,.0f}",
-                        t("module1.table_col_optimized", lang): f"{opt.lp_net_daily_profit_tl:,.0f}",
-                        t("module1.table_col_delta", lang): f"{opt.lp_net_daily_profit_tl - base.lp_net_daily_profit_tl:+,.0f}",
+                        t("module1.table_col_metric", lang): t("module1.row_lp_profit", lang, curr=curr_code),
+                        t("module1.table_col_baseline", lang): f"{base_lp_prof:,.0f}",
+                        t("module1.table_col_optimized", lang): f"{opt_lp_prof:,.0f}",
+                        t("module1.table_col_delta", lang): f"{opt_lp_prof - base_lp_prof:+,.0f}",
                     },
                 ]
                 st.dataframe(

@@ -25,9 +25,11 @@ LATEX_MATH_PATTERN = re.compile(r"\$[^$]+\$")
 
 REQUIRED_TOOLTIP_KEYS: tuple[str, ...] = (
     "tooltip.nav_methodology",
+    "tooltip.nav_currency",
     "tooltip.nav_language",
     "tooltip.m1_preset",
     "tooltip.m1_pop_prices",
+    "tooltip.m1_fx_rate",
     "tooltip.m1_pop_bounds",
     "tooltip.m1_pop_reactor",
     "tooltip.m1_reset",

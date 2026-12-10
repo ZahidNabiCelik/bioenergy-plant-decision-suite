@@ -16,8 +16,8 @@ import streamlit as st
 from src.data.constants import (
     FEEDSTOCK_ORDER,
     FEEDSTOCKS,
+    PLANT_CONFIG,
     RANDOM_SEED,
-    REFERENCE_EUR_TO_TL,
 )
 from src.data.feedstock_generator import generate_historical_feedstock_data
 from src.data.telemetry_simulator import generate_telemetry
@@ -26,6 +26,12 @@ from src.models.anomaly_detector import (
     train_early_warning_engine,
 )
 from src.models.yield_predictor import MethaneYieldPredictor, train_yield_predictor
+from src.ui.currency import (
+    DEFAULT_CURRENCY,
+    DEFAULT_FX_RATE,
+    SUPPORTED_CURRENCIES,
+    normalize_currency,
+)
 from src.ui.i18n import DEFAULT_LANGUAGE, SUPPORTED_LANGUAGES, t
 from src.ui.module1_view import render_module1
 from src.ui.module2_view import render_module2
@@ -64,12 +70,12 @@ def _set_active_module(module_id: str) -> None:
     st.session_state["active_module"] = module_id
 
 
-def _render_methodology_popover_body(lang: str) -> None:
-    """Render transparent synthetic data disclosure and Dec 2026 cost table."""
+def _render_methodology_popover_body(lang: str, fx_rate: float) -> None:
+    """Render transparent synthetic data disclosure and live FX cost table."""
     st.info(t("app.synthetic_banner", lang))
     st.caption(t("nav.plant_summary_title", lang))
     st.markdown(t("methodology.intro", lang))
-    st.markdown(t("methodology.fx_note", lang))
+    st.markdown(t("methodology.fx_note", lang, rate=fx_rate))
     st.markdown(f"**{t('methodology.table_title', lang)}**")
 
     rows = []
@@ -87,7 +93,7 @@ def _render_methodology_popover_body(lang: str) -> None:
                 t("methodology.col_ch4_wet", lang): round(spec.methane_nm3_per_ton_wet, 2),
                 t("methodology.col_cost_tl", lang): f"{spec.default_cost_tl_per_ton:,.0f}",
                 t("methodology.col_cost_eur", lang): (
-                    f"~{spec.default_cost_tl_per_ton / REFERENCE_EUR_TO_TL:.2f} €"
+                    f"~{spec.default_cost_tl_per_ton / fx_rate:.2f} €"
                 ),
             }
         )
@@ -97,7 +103,7 @@ def _render_methodology_popover_body(lang: str) -> None:
         hide_index=True,
         alt=t("methodology.alt_table", lang),
     )
-    st.markdown(t("methodology.energy_summary", lang))
+    st.markdown(t("methodology.energy_summary", lang, eur_kwh=5.80 / fx_rate))
     st.markdown(t("methodology.math_summary", lang))
     st.caption(t("methodology.financial_disclaimer", lang))
 
@@ -114,14 +120,20 @@ def main() -> None:
 
     if "active_module" not in st.session_state:
         st.session_state["active_module"] = "module1"
+    if "eur_tl_rate" not in st.session_state:
+        st.session_state["eur_tl_rate"] = float(DEFAULT_FX_RATE)
 
+    fx_rate = float(st.session_state["eur_tl_rate"])
+    display_currency = normalize_currency(
+        str(st.session_state.get("display_currency", DEFAULT_CURRENCY))
+    )
     lang = str(st.session_state.get("ui_lang_switch", DEFAULT_LANGUAGE))
     if lang not in SUPPORTED_LANGUAGES:
         lang = DEFAULT_LANGUAGE
 
-    # 1. Authoritative top header band: Title/Subtitle left + Methodology & EN|TR right
-    col_brand, col_meth, col_lang = st.columns(
-        [4.8, 1.3, 0.95],
+    # 1. Authoritative top header band: Title/Subtitle left + Methodology, ₺|€, EN|TR right
+    col_brand, col_meth, col_curr, col_lang = st.columns(
+        [4.3, 1.25, 0.72, 0.88],
         gap="small",
         vertical_alignment="center",
     )
@@ -140,7 +152,23 @@ def main() -> None:
             width="stretch",
             help=t("tooltip.nav_methodology", lang),
         ):
-            _render_methodology_popover_body(lang)
+            _render_methodology_popover_body(lang, fx_rate=fx_rate)
+    with col_curr:
+        display_currency = normalize_currency(
+            str(
+                st.segmented_control(
+                    t("nav.currency_aria", lang),
+                    options=list(SUPPORTED_CURRENCIES),
+                    default=DEFAULT_CURRENCY,
+                    required=True,
+                    format_func=lambda code: "₺" if code == "TL" else "€",
+                    label_visibility="collapsed",
+                    key="display_currency",
+                    help=t("tooltip.nav_currency", lang),
+                    width="stretch",
+                )
+            )
+        )
     with col_lang:
         lang = str(
             st.segmented_control(
@@ -181,7 +209,12 @@ def main() -> None:
 
     if st.session_state["active_module"] == "module1":
         predictor = load_yield_predictor()
-        render_module1(lang=lang, predictor=predictor)
+        render_module1(
+            lang=lang,
+            predictor=predictor,
+            display_currency=display_currency,
+            fx_rate=fx_rate,
+        )
     else:
         early_warning_engine = load_early_warning_engine()
         render_module2(
@@ -190,7 +223,7 @@ def main() -> None:
             telemetry_loader=load_telemetry_data,
         )
 
-    st.caption(t("app.footer", lang))
+    st.caption(t("app.footer", lang, rate=fx_rate))
 
 
 if __name__ == "__main__":
