@@ -139,6 +139,9 @@ def _on_view_mode_change(widget_key: str) -> None:
 def _on_reset_click() -> None:
     default_preset = MODULE1_PRESET_CODES[0]
     st.session_state["m1_preset"] = default_preset
+    for preset_widget_key in ("m1_preset_select_en", "m1_preset_select_tr"):
+        if preset_widget_key in st.session_state:
+            st.session_state[preset_widget_key] = default_preset
     _apply_preset_to_state(default_preset)
 
 

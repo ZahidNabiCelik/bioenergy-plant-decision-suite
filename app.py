@@ -179,12 +179,11 @@ def main() -> None:
                 width="stretch",
             )
 
-    predictor = load_yield_predictor()
-    early_warning_engine = load_early_warning_engine()
-
     if st.session_state["active_module"] == "module1":
+        predictor = load_yield_predictor()
         render_module1(lang=lang, predictor=predictor)
     else:
+        early_warning_engine = load_early_warning_engine()
         render_module2(
             lang=lang,
             engine=early_warning_engine,
