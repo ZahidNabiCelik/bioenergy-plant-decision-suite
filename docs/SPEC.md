@@ -110,7 +110,7 @@ Modül 1, **"Predict-then-Optimize + Non-Linear Digital Twin Denetimi"** mimaris
 
 ### 3.3 PuLP Doğrusal Programlama (LP) Formülasyonu (`src/models/optimizer.py`)
 - **Karar Değişkenleri:**  
-  $x_i \ge 0 \text{ (ton/gün)}, \, i \in \{\text{cow\_manure}, \text{corn\_silage}, \text{food\_waste}, \text{poultry\_manure}, \text{agri\_residue}\}$.
+  $x_i \ge 0$ (ton/gün), $i \in \{\mathrm{cow\_manure}, \mathrm{corn\_silage}, \mathrm{food\_waste}, \mathrm{poultry\_manure}, \mathrm{agri\_residue}\}$.
 - **Amaç Fonksiyonu (`LpMaximize`, çözücü: `PULP_CBC_CMD`):**
   $$\max_{\mathbf{x}} Z = \sum_{i=1}^{5} \left( y_i^{\text{eff}}(T_{\text{target}}) \cdot E_{\text{CH4}} \cdot \eta_{\text{el}} \cdot P_{\text{el}} - c_i \right) x_i$$
   *(Not: `food_waste` için $c_i < 0$ olduğunda $-c_i x_i > 0$ olarak net gelire eklenir.)*
@@ -136,7 +136,7 @@ Modül 1, **"Predict-then-Optimize + Non-Linear Digital Twin Denetimi"** mimaris
 LP çözümü $\mathbf{x}^*$ bulunduktan sonra, hem baz rasyon $\mathbf{x}_{\text{base}}$ hem de optimize rasyon $\mathbf{x}^*$ eğitilmiş `GradientBoostingRegressor` üzerinden geçirilir. Baz ve optimize rasyon arasında adil ve tutarlı bir ekonomik kıyaslama sağlamak için **`net_daily_profit_tl`, `net_annual_profit_tl` ve `profit_uplift_pct` KPI'ları her iki rasyonda da ML Dijital İkiz metan tahmini (`ml_methane_nm3`) üzerinden hesaplanır**; doğrusal LP modelinin hesapladığı brüt kâr ise şeffaflık için ayrı bir alan (`lp_net_daily_profit_tl`) olarak döndürülür:
 - `lp_methane_nm3`: Doğrusal model tahmini ($\text{Nm}^3/\text{gün}$)
 - `ml_methane_nm3`: Doğrusal olmayan dijital ikiz metan tahmini ($\text{Nm}^3/\text{gün}$)
-- `lp_vs_ml_delta_pct`: $(\text{ml\_methane} - \text{lp\_methane}) / \text{lp\_methane} \times 100$
+- `lp_vs_ml_delta_pct`: $(\mathrm{ml\_methane} - \mathrm{lp\_methane}) / \mathrm{lp\_methane} \times 100$
 - `lp_net_daily_profit_tl`: Doğrusal LP amaç fonksiyonunun öngördüğü brüt kâr (`₺/gün`)
 - `net_daily_profit_tl`, `net_annual_profit_tl`, `profit_uplift_pct`, `methane_uplift_pct` (tümü ML Dijital İkiz bazlı tutarlı kıyaslama)
 - Tedarik edilen karışım metrikleri (`cn_ratio`, `dm_pct`, `olr`) şeffaf biçimde raporlanır.
