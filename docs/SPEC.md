@@ -110,7 +110,7 @@ Modül 1, **"Predict-then-Optimize + Non-Linear Digital Twin Denetimi"** mimaris
 
 ### 3.3 PuLP Doğrusal Programlama (LP) Formülasyonu (`src/models/optimizer.py`)
 - **Karar Değişkenleri:**  
-  $x_i \ge 0$ ($\text{ton/gün}$), $i \in \{\text{cow\_manure}, \text{corn\_silage}, \text{food\_waste}, \text{poultry\_manure}, \text{agri\_residue}\}$.
+  $x_i \ge 0 \text{ (ton/gün)}, \, i \in \{\text{cow\_manure}, \text{corn\_silage}, \text{food\_waste}, \text{poultry\_manure}, \text{agri\_residue}\}$.
 - **Amaç Fonksiyonu (`LpMaximize`, çözücü: `PULP_CBC_CMD`):**
   $$\max_{\mathbf{x}} Z = \sum_{i=1}^{5} \left( y_i^{\text{eff}}(T_{\text{target}}) \cdot E_{\text{CH4}} \cdot \eta_{\text{el}} \cdot P_{\text{el}} - c_i \right) x_i$$
   *(Not: `food_waste` için $c_i < 0$ olduğunda $-c_i x_i > 0$ olarak net gelire eklenir.)*
